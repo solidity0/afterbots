@@ -10,6 +10,7 @@
     { parts: ['bodyColor', 'arms', 'hands', 'companion'], study: 25000, time: 30 },
     { parts: ['bodyColor', 'headShape', 'eyes', 'arms', 'hands', 'feet'], study: 25000, time: 40 }
   ];
+  const HIDE = 8000; // the parts list disappears for the last 8 seconds of study
   const NICE = { arms: { broken: 'Broken (arm on floor)', on_floor: 'Dragging on floor', tube: 'Tube', jointed: 'Jointed', spring: 'Spring', telescopic: 'Telescopic', floating: 'Floating hands' } };
   let order = 0, strikes = 0, index = 0, want = {}, pick = {}, timer = 0, endAt = 0, building = false;
 
@@ -28,6 +29,8 @@
     .ab-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
     .ab-list li{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border:2px solid #0002;border-radius:10px;background:#ffffff10}
     .ab-list b{font:700 11px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:#9a9388}
+    .ab-list.gone span{filter:blur(9px);opacity:.35;transition:filter .4s,opacity .4s}
+    .ab-gone-note{display:none;margin:0;font-weight:700;color:var(--accent)}.ab-list.gone+.ab-gone-note{display:block}
     .ab-cover{grid-column:1/-1;display:grid;justify-items:center;gap:12px;text-align:center;padding:20px}
     @media(max-width:720px){.ab{grid-template-columns:1fr}}`));
 
@@ -49,7 +52,7 @@
     clearInterval(timer); building = false;
     const O = ORDERS[order];
     box.innerHTML = `<div class="ab-cover"><p class="big">Work order ${order + 1} of ${ORDERS.length}</p>
-      <p class="muted">You'll see the finished bot for ${O.study / 1000} seconds, with a list of its parts. Then rebuild it from memory: ${O.parts.map((c) => LABEL[c].toLowerCase()).join(', ')}.<br>Strikes: ${strikes} of 2</p>
+      <p class="muted">You'll see the finished bot for ${O.study / 1000} seconds, with a list of its parts (the list hides for the last ${HIDE / 1000}). Then rebuild it from memory: ${O.parts.map((c) => LABEL[c].toLowerCase()).join(', ')}.<br>Strikes: ${strikes} of 2</p>
       <button class="btn primary" type="button">Show me the order</button></div>`;
     box.querySelector('button').onclick = study;
   }
@@ -61,7 +64,7 @@
     const p = render(want);
     const rows = O.parts.map((c) => `<li><b>${LABEL[c]}</b><span>${(NICE[c] && NICE[c][want[c]]) || pretty(want[c])}</span></li>`).join('');
     box.innerHTML = `<div><div class="ab-view"><img alt="Work order"><span class="ab-tag">STUDY</span></div><div class="ab-bar"><i></i></div></div>
-      <div class="ab-ctl"><div class="ab-head"><p class="big">The order</p><span class="clock big"></span></div><ul class="ab-list">${rows}</ul>
+      <div class="ab-ctl"><div class="ab-head"><p class="big">The order</p><span class="clock big"></span></div><ul class="ab-list">${rows}</ul><p class="ab-gone-note">List hidden. Last ${HIDE / 1000} seconds: picture only.</p>
       <button class="btn primary" type="button">I'm ready, start building</button></div>`;
     box.querySelector('img').src = svgUrl(p.svg);
     bar(O.study);
@@ -69,7 +72,8 @@
     const tick = () => { clock.textContent = Math.max(0, Math.ceil((until - Date.now()) / 1000)) + 's'; };
     tick(); clearInterval(timer); timer = setInterval(tick, 250);
     const t = setTimeout(go, O.study);
-    function go() { clearTimeout(t); clearInterval(timer); build(); }
+    const h = setTimeout(() => box.querySelector('.ab-list')?.classList.add('gone'), O.study - HIDE);
+    function go() { clearTimeout(t); clearTimeout(h); clearInterval(timer); build(); }
     box.querySelector('.ab-ctl button').onclick = go;
   }
 
