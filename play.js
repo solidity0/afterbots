@@ -7,8 +7,8 @@
   const only = G.ONE_OF_ONE_ONLY_BY_CATEGORY || {};
   const LABEL = { bodyColor: 'Body', eyes: 'Eyes', arms: 'Arms', hands: 'Hands', companion: 'Companion', headShape: 'Head', feet: 'Feet' };
   const ORDERS = [
-    { parts: ['bodyColor', 'arms', 'hands', 'companion'], study: 5000, time: 30 },
-    { parts: ['bodyColor', 'headShape', 'eyes', 'arms', 'hands', 'feet'], study: 5000, time: 40 }
+    { parts: ['bodyColor', 'arms', 'hands', 'companion'], study: 25000, time: 30 },
+    { parts: ['bodyColor', 'headShape', 'eyes', 'arms', 'hands', 'feet'], study: 25000, time: 40 }
   ];
   const NICE = { arms: { broken: 'Broken (arm on floor)', on_floor: 'Dragging on floor', tube: 'Tube', jointed: 'Jointed', spring: 'Spring', telescopic: 'Telescopic', floating: 'Floating hands' } };
   let order = 0, strikes = 0, index = 0, want = {}, pick = {}, timer = 0, endAt = 0, building = false;
@@ -25,6 +25,9 @@
     .chip.bad{outline:3px solid #e5372b}
     .ab-view.boot img{animation:boot 1.4s steps(6) both}
     @keyframes boot{0%{filter:brightness(0)}30%{filter:brightness(2) saturate(0)}45%{filter:brightness(.3)}60%{filter:brightness(1.8) hue-rotate(40deg)}100%{filter:none}}
+    .ab-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+    .ab-list li{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border:2px solid #0002;border-radius:10px;background:#ffffff10}
+    .ab-list b{font:700 11px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:#9a9388}
     .ab-cover{grid-column:1/-1;display:grid;justify-items:center;gap:12px;text-align:center;padding:20px}
     @media(max-width:720px){.ab{grid-template-columns:1fr}}`));
 
@@ -46,7 +49,7 @@
     clearInterval(timer); building = false;
     const O = ORDERS[order];
     box.innerHTML = `<div class="ab-cover"><p class="big">Work order ${order + 1} of ${ORDERS.length}</p>
-      <p class="muted">You'll see the finished bot for ${O.study / 1000} seconds. Then rebuild it from memory: ${O.parts.map((c) => LABEL[c].toLowerCase()).join(', ')}.<br>Strikes: ${strikes} of 2</p>
+      <p class="muted">You'll see the finished bot for ${O.study / 1000} seconds, with a list of its parts. Then rebuild it from memory: ${O.parts.map((c) => LABEL[c].toLowerCase()).join(', ')}.<br>Strikes: ${strikes} of 2</p>
       <button class="btn primary" type="button">Show me the order</button></div>`;
     box.querySelector('button').onclick = study;
   }
@@ -56,10 +59,18 @@
     index = 1 + (WL.rnd() % 9000);
     want = {}; O.parts.forEach((c) => { want[c] = any(options(c)); });
     const p = render(want);
-    box.innerHTML = '<div style="grid-column:1/-1;max-width:420px;width:100%;justify-self:center"><div class="ab-view"><img alt="Work order"><span class="ab-tag">STUDY</span></div><div class="ab-bar"><i></i></div></div>';
+    const rows = O.parts.map((c) => `<li><b>${LABEL[c]}</b><span>${(NICE[c] && NICE[c][want[c]]) || pretty(want[c])}</span></li>`).join('');
+    box.innerHTML = `<div><div class="ab-view"><img alt="Work order"><span class="ab-tag">STUDY</span></div><div class="ab-bar"><i></i></div></div>
+      <div class="ab-ctl"><div class="ab-head"><p class="big">The order</p><span class="clock big"></span></div><ul class="ab-list">${rows}</ul>
+      <button class="btn primary" type="button">I'm ready, start building</button></div>`;
     box.querySelector('img').src = svgUrl(p.svg);
     bar(O.study);
-    setTimeout(build, O.study);
+    const clock = box.querySelector('.clock'), until = Date.now() + O.study;
+    const tick = () => { clock.textContent = Math.max(0, Math.ceil((until - Date.now()) / 1000)) + 's'; };
+    tick(); clearInterval(timer); timer = setInterval(tick, 250);
+    const t = setTimeout(go, O.study);
+    function go() { clearTimeout(t); clearInterval(timer); build(); }
+    box.querySelector('.ab-ctl button').onclick = go;
   }
 
   function build() {
