@@ -53,3 +53,4 @@ input:focus,textarea:focus{border-color:var(--accent);box-shadow:none}
 .social:empty{display:none}
 /* layout: piece card and application side by side on wide screens */
 @media(min-width:900px){main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:26px;align-items:start}.hero,#play,#done{grid-column:1/-1}#pass .pass{grid-template-columns:1fr}#pass:not([hidden])~#apply{margin-top:26px}}
+@media(min-width:900px){#pass,#apply{grid-column:1/-1}#pass .pass{grid-template-columns:minmax(0,320px) minmax(0,1fr)}#pass:not([hidden])~#apply{margin-top:0}}
