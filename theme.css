@@ -51,3 +51,5 @@ input:focus,textarea:focus{border-color:var(--accent);box-shadow:none}
 .line img{height:clamp(170px,21vw,230px);aspect-ratio:1;display:block;border:4px solid #1b1b1b;background:#fff}
 @keyframes roll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .social:empty{display:none}
+/* layout: piece card and application side by side on wide screens */
+@media(min-width:900px){main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:26px;align-items:start}.hero,#play,#done{grid-column:1/-1}#pass .pass{grid-template-columns:1fr}#pass:not([hidden])~#apply{margin-top:26px}}

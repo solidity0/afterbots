@@ -22,13 +22,13 @@
 <main id="top">
   <section class="hero">
     <div class="hero-copy">
-    <p class="eyebrow">Whitelist is open</p>
+    <p class="eyebrow">Now hiring</p>
     <h1><span class="c-name">AfterBots</span></h1>
     <p class="tagline">Hand-inked industrial robots, often with a companion. Build yours, then apply for the whitelist.</p>
     <ol class="steps">
       <li><span>1</span>Pass your shift</li>
-      <li><span>2</span>Get your piece</li>
-      <li><span>3</span>Apply for whitelist</li>
+      <li><span>2</span>Ship your bot</li>
+      <li><span>3</span>Apply for the job</li>
     </ol>
     <a class="btn primary" href="#play">Clock in</a>
     </div>
@@ -37,12 +37,12 @@
 
   <section id="play" class="panel">
     <h2>Work orders</h2>
-    <p class="hint" id="play-hint">Study the finished bot for a few seconds, then rebuild it from memory before the shift clock runs out. 2 work orders, 2 strikes and you are fired.</p>
+    <p class="hint" id="play-hint">Study the finished bot for a few seconds, then rebuild it from memory (body, arms, hands and more) before the shift clock runs out. 2 work orders, 2 strikes and you are fired.</p>
     <div id="stage" class="stage"></div>
   </section>
 
   <section id="pass" class="panel" hidden>
-    <h2>Your piece</h2>
+    <h2>Your bot</h2>
     <div class="pass">
       <div class="pass-art"><img id="pass-img" alt="Your piece"></div>
       <div class="pass-info">
@@ -58,8 +58,8 @@
   </section>
 
   <section id="apply" class="panel locked">
-    <h2>Apply for whitelist</h2>
-    <p class="hint" id="apply-lock">Play above first. Your piece goes in with your application.</p>
+    <h2>Employment application</h2>
+    <p class="hint" id="apply-lock">Pass your shift first. Your bot is attached to the application.</p>
     <form id="apply-form" novalidate>
       <label>Wallet address
         <input name="wallet" id="f-wallet" autocomplete="off" spellcheck="false" placeholder="Paste your wallet address" required>
@@ -84,13 +84,13 @@
   </section>
 
   <section id="done" class="panel" hidden>
-    <h2>You're in the queue</h2>
-    <p>Your application for <span class="c-name">AfterBots</span> was received. Results go out on X and Discord.</p>
+    <h2>Application filed</h2>
+    <p>Your file is with the foreman. Results get posted on X and Discord.</p>
     <a class="btn primary" id="share-x" target="_blank" rel="noopener">Share on X</a>
   </section>
 </main>
 
-<footer class="foot"><span class="c-name">AfterBots</span> · whitelist</footer>
+<footer class="foot">AfterBots works · no humans on the floor</footer>
 
 <div class="toast" id="toast" role="status"></div>
 <script src="config.js"></script>

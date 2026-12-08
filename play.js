@@ -5,11 +5,12 @@
   const G = window.AfterBotsGen, { stage, el, svgUrl, done, rnd, pretty, toast } = WL;
   const seed = rnd() % 1000000;
   const only = G.ONE_OF_ONE_ONLY_BY_CATEGORY || {};
-  const LABEL = { bodyColor: 'Body', eyes: 'Eyes', hands: 'Hands', companion: 'Companion', headShape: 'Head', feet: 'Feet' };
+  const LABEL = { bodyColor: 'Body', eyes: 'Eyes', arms: 'Arms', hands: 'Hands', companion: 'Companion', headShape: 'Head', feet: 'Feet' };
   const ORDERS = [
-    { parts: ['bodyColor', 'eyes', 'hands', 'companion'], study: 5000, time: 30 },
-    { parts: ['bodyColor', 'headShape', 'eyes', 'hands', 'companion', 'feet'], study: 4000, time: 35 }
+    { parts: ['bodyColor', 'arms', 'hands', 'companion'], study: 5000, time: 30 },
+    { parts: ['bodyColor', 'headShape', 'eyes', 'arms', 'hands', 'feet'], study: 5000, time: 40 }
   ];
+  const NICE = { arms: { broken: 'Broken (arm on floor)', on_floor: 'Dragging on floor', tube: 'Tube', jointed: 'Jointed', spring: 'Spring', telescopic: 'Telescopic', floating: 'Floating hands' } };
   let order = 0, strikes = 0, index = 0, want = {}, pick = {}, timer = 0, endAt = 0, building = false;
 
   document.head.appendChild(el('style', null, `
@@ -71,7 +72,7 @@
     O.parts.forEach((cat) => {
       const sec = el('div'); sec.innerHTML = '<h3></h3><div class="chips"></div>'; sec.firstChild.textContent = LABEL[cat];
       options(cat).forEach((id) => {
-        const c = el('button', 'chip'); c.type = 'button'; c.dataset.cat = cat; c.dataset.id = id; c.textContent = pretty(id);
+        const c = el('button', 'chip'); c.type = 'button'; c.dataset.cat = cat; c.dataset.id = id; c.textContent = (NICE[cat] && NICE[cat][id]) || pretty(id);
         c.onclick = () => { if (!building) return; pick[cat] = id; draw(); };
         sec.lastChild.appendChild(c);
       });
