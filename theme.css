@@ -1,0 +1,53 @@
+/* AFTERBOTS: factory floor. Riso cream on rust, stencil type, blueprint grid, hazard stripes, riveted plates. */
+@import url('https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Barlow+Condensed:wght@500;600;700&display=swap');
+:root{--accent:#ff6a1a;--accent-2:#2c5d8f;--plate:#e9dfc8;--rust:#3a2a20}
+body{background:#2d3a44;color:#f2ead8;font:18px/1.5 'Barlow Condensed',system-ui,sans-serif;
+  background-image:linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px),linear-gradient(#ffffff06 1px,transparent 1px),linear-gradient(90deg,#ffffff06 1px,transparent 1px);
+  background-size:96px 96px,96px 96px,24px 24px,24px 24px}
+a{color:var(--accent)}
+.top{background:repeating-linear-gradient(-45deg,#ffc21a 0 18px,#1b1b1b 18px 36px);border:0;padding-block:0}
+.top>*{background:#1b1b1b;padding:12px 16px}
+.brand{font:400 24px/1 'Saira Stencil One',sans-serif;color:#ffc21a;letter-spacing:.08em}
+.social{gap:0}.social a{border-radius:0;border:0;color:#ffc21a;font-family:'Barlow Condensed',sans-serif;font-size:16px;letter-spacing:.1em}
+main{max-width:1120px}
+.hero{text-align:left;padding-bottom:0}
+.eyebrow{border-radius:0;border:2px solid #ffc21a;color:#ffc21a;font-family:'Barlow Condensed',sans-serif;font-size:14px}
+h1{font:400 clamp(64px,13vw,160px)/.9 'Saira Stencil One',sans-serif;color:var(--plate);letter-spacing:.02em;text-shadow:none}
+.tagline{margin-left:0;color:#c8c0ad;font-size:21px}
+.steps{justify-content:flex-start;counter-reset:s}
+.steps li{border-radius:0;background:var(--plate);color:var(--rust);border:0;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:15px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)}
+.steps span{background:var(--accent);color:#fff;border-radius:0}
+.btn{border-radius:0;font:700 18px/1 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;border:2px solid var(--plate);color:var(--plate);background:transparent}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#1b1b1b;box-shadow:inset 0 -5px 0 #0003}
+.panel{border-radius:4px;background:var(--plate);color:var(--rust);border:0;position:relative;box-shadow:0 0 0 6px #1b1b1b,0 18px 40px #0007}
+.panel::before,.panel::after{content:'';position:absolute;top:12px;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff9,#8a7a5e 60%)}
+.panel::before{left:12px}.panel::after{right:12px}
+.panel h2{font:400 clamp(30px,5vw,44px)/1 'Saira Stencil One',sans-serif;color:var(--rust);letter-spacing:.04em}
+.hint,.muted,.fine{color:#6e5e4a}
+.big{font:400 26px/1 'Saira Stencil One',sans-serif;color:var(--rust)}
+.stage{background:#d8ccb0;border:2px solid #b5a47f;border-radius:0}
+.ab-view{border-radius:0!important;border:6px solid #1b1b1b!important}
+.ab-ctl h3{color:#8a7458!important;font:700 14px/1 'Barlow Condensed',sans-serif!important;letter-spacing:.2em!important}
+.chip{border-radius:0;background:#f6efdc;color:var(--rust);border:2px solid #b5a47f;font:600 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.chip.on{background:var(--accent);border-color:#1b1b1b;color:#1b1b1b}
+.btn{color:var(--rust);border-color:var(--rust)}
+.hero .btn.primary,.btn.primary{color:#1b1b1b}
+.pass-art{border-radius:0;box-shadow:0 0 0 6px #1b1b1b}
+.pass-name{font:400 30px/1 'Saira Stencil One',sans-serif;color:var(--rust)}
+.traits li{border-radius:0;background:#f6efdc;border:1px solid #b5a47f;color:var(--rust);font-size:16px}
+.traits b{color:#8a7458}
+label{color:var(--rust);text-transform:uppercase;letter-spacing:.08em;font-size:15px}
+input,textarea{background:#fffaf0;color:var(--rust);border:2px solid #b5a47f;border-radius:0}
+input:focus,textarea:focus{border-color:var(--accent);box-shadow:none}
+.status{color:var(--rust)}
+.toast{border-radius:0;background:#1b1b1b;border-color:#ffc21a;color:#ffc21a}
+.foot{color:#9fb0bb}
+/* hero: assembly line of bots rolling past on a conveyor */
+.hero-art{position:relative;height:clamp(200px,24vw,260px);margin-top:30px;overflow:hidden;border-bottom:18px solid #1b1b1b;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.hero-art::after{content:'';position:absolute;left:0;right:0;bottom:0;height:14px;background:repeating-linear-gradient(90deg,#555 0 22px,#333 22px 44px);animation:belt 1s linear infinite}
+@keyframes belt{to{background-position:44px 0}}
+.line{position:absolute;bottom:14px;left:0;display:flex;gap:26px;animation:roll 40s linear infinite}
+.line img{height:clamp(170px,21vw,230px);aspect-ratio:1;display:block;border:4px solid #1b1b1b;background:#fff}
+@keyframes roll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.social:empty{display:none}
