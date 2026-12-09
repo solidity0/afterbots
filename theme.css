@@ -106,3 +106,7 @@ body{--x-theme:light}
 #tasks .req.ok .req-mark{border-color:#1b1b1b;background:#ffc21a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12l5 6 11-12' fill='none' stroke='%231b1b1b' stroke-width='4'/%3E%3C/svg%3E") center/80% no-repeat}
 #tasks .req.ok .req-n{background:#1b1b1b;color:#ffc21a;border-color:#1b1b1b}
 #tasks .rq-input{border-radius:0}#tasks .rq-code{border-radius:0}
+
+#tasks .req.doing .req-mark{border:3px solid #1b1b1b;background:repeating-linear-gradient(-45deg,#1b1b1b 0 5px,#ffc21a 5px 10px);background-size:28px 28px;animation:ab-belt .8s linear infinite}
+#tasks .req.doing .req-n{background:#ffc21a;color:#1b1b1b;border-color:#1b1b1b}
+@keyframes ab-belt{to{background-position:28px 0}}
