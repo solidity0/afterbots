@@ -124,3 +124,22 @@ body{--x-theme:light}
 }
 @media(max-width:360px){.dc-top svg{display:none}.top .brand{font-size:17px}}
 .top .mu-btn{--mu-slash-bg:#1b1b1b}
+/* ===== layout v2: Check my spot sits beside the name, the radio floats bottom right, the pitch is a two-column work order ===== */
+.top{justify-content:flex-start;gap:0}
+.top .dc-top{margin-left:0!important;order:2}
+.top .brand{order:1}
+.top .social:empty{display:none}
+.mu-btn.mu-float{width:auto;height:52px;padding:0 16px;border:3px solid #1b1b1b;border-radius:4px;background:#ffc21a;color:#1b1b1b;font:700 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;box-shadow:4px 4px 0 #1b1b1b;opacity:1;--mu-slash-bg:#ffc21a}
+.mu-btn.mu-float .mu-t{display:inline!important}
+.mu-btn.mu-float.on{background:#1b1b1b;color:#ffc21a;--mu-slash-bg:#1b1b1b}
+@media(max-width:600px){.mu-btn.mu-float{width:52px;padding:0;justify-content:center}.mu-btn.mu-float .mu-t{display:none!important}}
+@media(min-width:861px){
+  .hero{text-align:left!important;justify-items:stretch!important}
+  .hero .hero-copy{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:'eye steps' 'h1 steps' 'tag cta';column-gap:40px;align-items:end}
+  .hero .eyebrow{grid-area:eye;justify-self:start}
+  .hero h1{grid-area:h1;margin:0}
+  .hero .tagline{grid-area:tag;margin:10px 0 0!important}
+  .hero .steps{grid-area:steps;grid-template-columns:1fr!important;align-self:center;margin:0}
+  .hero .btn.primary{grid-area:cta;justify-self:stretch}
+}
+@media(min-width:861px){.hero h1{font-size:clamp(60px,8.4vw,118px)}}
