@@ -63,3 +63,11 @@ input:focus,textarea:focus{border-color:var(--accent);box-shadow:none}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,220px));justify-content:center;gap:10px}
 .steps li{width:100%;box-sizing:border-box;margin:0;white-space:nowrap}
 @media(max-width:780px){.steps{grid-template-columns:minmax(0,300px)}}
+/* result card: a hazard-striped QC band across the top, traits as a spec sheet */
+#pass .pass-tag{left:0;right:0;top:0;padding:16px 0 7px;text-align:center;font:700 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#1b1b1b;
+  background:repeating-linear-gradient(-45deg,#1b1b1b 0 10px,#ffc21a 10px 20px) top/100% 9px no-repeat,#ffc21a;box-shadow:0 3px 0 #1b1b1b}
+#pass .pass-name::before{content:'Model: ';font:700 14px/1 'Barlow Condensed',sans-serif;letter-spacing:.14em;color:#8a7458;vertical-align:middle}
+#pass .traits{grid-template-columns:1fr;gap:0;border:2px solid #b5a47f}
+#pass .traits li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border:0;border-bottom:1px solid #b5a47f66;padding:6px 10px}
+#pass .traits li:nth-child(odd){background:#efe5cc}
+#pass .traits b{display:inline}
