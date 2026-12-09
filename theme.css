@@ -123,3 +123,4 @@ body{--x-theme:light}
   .top .mu-btn{margin:0 0 0 auto}
 }
 @media(max-width:360px){.dc-top svg{display:none}.top .brand{font-size:17px}}
+.top .mu-btn{--mu-slash-bg:#1b1b1b}
