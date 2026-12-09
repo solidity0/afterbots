@@ -26,7 +26,7 @@
     <h1><span class="c-name">AfterBots</span></h1>
     <p class="tagline">Hand-inked industrial robots, often with a companion. Finish your work order, then apply for the whitelist.</p>
     <ol class="steps">
-      <li><span>1</span>Clock in with Discord</li>
+      <li><span>1</span>Clock in with your X</li>
       <li><span>2</span>Finish the work order</li>
       <li><span>3</span>Apply for the job</li>
     </ol>
@@ -49,7 +49,7 @@
 
   <section id="tasks" class="panel">
     <h2>Work order</h2>
-    <p class="hint">Tick off every job. The foreman checks the Discord ones himself.</p>
+    <p class="hint">Tick off every job. The foreman checks your X badge himself.</p>
     <ol class="reqs" id="reqs"></ol>
     <p class="fine reqs-note" id="reqs-note"></p>
   </section>
@@ -68,11 +68,7 @@
         <input name="x" id="f-x" autocomplete="off" spellcheck="false" placeholder="@yourhandle" required>
         <small class="err" data-for="x"></small>
       </label>
-      <label>Discord username
-        <input name="discord" id="f-discord" autocomplete="off" spellcheck="false" placeholder="yourname" required>
-        <span class="dc-field" id="dc-field" hidden></span>
-        <small class="err" data-for="discord"></small>
-      </label>
+
       <label><span id="q-label">Why do you want an AfterBot?</span>
         <textarea name="answer" id="f-answer" rows="3" maxlength="500" required></textarea>
         <small class="err" data-for="answer"></small>
@@ -85,7 +81,7 @@
 
   <section id="done" class="panel" hidden>
     <h2>Application filed</h2>
-    <p>Your file is with the foreman. Results get posted on X and Discord.</p>
+    <p>Your file is with the foreman. Results get posted on X.</p>
     <a class="btn primary" id="share-x" target="_blank" rel="noopener">Share on X</a>
   </section>
 </main>
