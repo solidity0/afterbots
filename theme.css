@@ -95,7 +95,7 @@ input:focus,textarea:focus{border-color:var(--accent);box-shadow:none}
 /* ---- requirements: a work order on a clipboard ---- */
 body{--x-theme:light}
 #tasks .reqs{gap:0;max-width:720px;background:#fffaf0;border:3px solid #1b1b1b;box-shadow:0 0 0 8px #b5a47f;padding:0}
-#tasks .reqs::before{content:'WORK ORDER · ALL JOBS REQUIRED';display:block;padding:20px 16px 8px;text-align:center;font:700 14px/1 'Barlow Condensed',sans-serif;letter-spacing:.3em;color:#1b1b1b;
+#tasks .reqs::before{content:'REQUIREMENTS · ALL REQUIRED';display:block;padding:20px 16px 8px;text-align:center;font:700 14px/1 'Barlow Condensed',sans-serif;letter-spacing:.3em;color:#1b1b1b;
   background:repeating-linear-gradient(-45deg,#1b1b1b 0 10px,#ffc21a 10px 20px) top/100% 10px no-repeat,#ffc21a}
 #tasks .req{border:0;border-radius:0;border-bottom:1px solid #b5a47f;background:none;color:#3a2a20;padding:14px 18px}
 #tasks .req:nth-child(even){background:#f3ead4}
