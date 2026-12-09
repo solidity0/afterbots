@@ -71,3 +71,24 @@ input:focus,textarea:focus{border-color:var(--accent);box-shadow:none}
 #pass .traits li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border:0;border-bottom:1px solid #b5a47f66;padding:6px 10px}
 #pass .traits li:nth-child(odd){background:#efe5cc}
 #pass .traits b{display:inline}
+/* ---- Discord, factory style: an employee ID badge and a punched time card ---- */
+.dc-top{background:#ffc21a;color:#1b1b1b;border-radius:0;box-shadow:none;font:700 16px/1 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;margin:0}
+.dc-top img{border-radius:0}
+#me .me-card{grid-template-columns:auto 1fr;max-width:600px;padding:0 0 16px;background:#f6efdc;border:3px solid #1b1b1b;overflow:hidden}
+#me .me-card::before{content:'AFTERBOTS WORKS · STAFF';grid-column:1/-1;padding:24px 14px 7px;text-align:center;font:700 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.3em;color:#1b1b1b;
+  background:repeating-linear-gradient(-45deg,#1b1b1b 0 10px,#ffc21a 10px 20px) top/100% 12px no-repeat,#ffc21a}
+#me .me-av{margin-left:16px;border-radius:0;width:80px;height:96px;object-fit:cover;box-shadow:none;border:3px solid #1b1b1b}
+#me .me-who{padding-right:14px}#me .me-who b{font:400 28px/1 'Saira Stencil One',sans-serif}
+#me .me-status{margin-right:14px;border-radius:0;border:0;background:#1b1b1b;font-family:'Barlow Condensed',sans-serif}
+#me .me-status b{text-transform:uppercase;letter-spacing:.12em}#me .me-status span{color:#c9c0aa;opacity:1}
+#me .me-status.good b{color:#3ddc84;text-shadow:0 0 8px #3ddc84}#me .me-status.wait b{color:#ffc21a;text-shadow:0 0 8px #ffc21a}#me .me-status.bad b{color:#ff3b1f}#me .me-status.none b{color:#ff7a2e}
+/* the steps are punches on a time card */
+#me .me-steps{max-width:600px;gap:0;border:2px solid #b5a47f;background:#fffaf0}
+#me .me-steps li{flex:1 1 140px;border:0;border-right:1px dashed #b5a47f;border-radius:0;padding:12px 8px 10px;opacity:.5;font:700 14px/1.2 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+#me .me-steps li::before{content:'';display:block;width:14px;height:14px;margin:0 auto 6px;border:2px solid #b5a47f;border-radius:50%}
+#me .me-steps li.ok{opacity:1}#me .me-steps li.ok::before{content:'';background:#1b1b1b;border-color:#1b1b1b}
+.dc-btn{background:#ffc21a;color:#1b1b1b;border-radius:0;box-shadow:inset 0 -5px 0 #0003,0 0 0 3px #1b1b1b;font:700 18px/1 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.dc-btn:hover{background:#ffd34d}
+.dc-field.on{border:3px solid #1b1b1b;border-radius:0;background:#f6efdc;border-top:10px solid #ffc21a}
+.dc-field.on img{border-radius:0}.dc-field.on b{font:400 20px/1 'Saira Stencil One',sans-serif}
+.dc-switch{border-radius:0;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.1em}

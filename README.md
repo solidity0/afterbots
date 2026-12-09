@@ -1,6 +1,6 @@
 # AfterBots — whitelist
 
-Whitelist site for AfterBots. Visitors play with the real AfterBots generator (Pass your shift), get their own piece, and apply with their wallet address, X handle, Discord username and a short answer. Applications go to a Google Sheet.
+Whitelist site for AfterBots. Visitors play with the real AfterBots generator (Rescue a runaway), get their own piece, and apply with their wallet address, X handle, Discord username and a short answer. Applications go to a Google Sheet.
 
 Setup (Google Sheet, settings, renaming, custom domain): see [SETUP.md](SETUP.md).
 
