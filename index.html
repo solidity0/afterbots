@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AfterBots — Whitelist</title>
-<meta name="description" content="Hand-inked industrial robots, often with a companion. Rescue yours, then apply for the whitelist.">
+<meta name="description" content="Hand-inked industrial robots, often with a companion. Finish your work order, then apply for the whitelist.">
 <meta property="og:title" content="AfterBots — Whitelist">
-<meta property="og:description" content="Hand-inked industrial robots, often with a companion. Rescue yours, then apply for the whitelist.">
+<meta property="og:description" content="Hand-inked industrial robots, often with a companion. Finish your work order, then apply for the whitelist.">
 <meta name="theme-color" content="#0d0c0a">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>:root{--accent:#ff7a2e;--accent-2:#c9b37e;--bg:#0d0c0a;}</style>
@@ -24,13 +24,13 @@
     <div class="hero-copy">
     <p class="eyebrow">Now hiring</p>
     <h1><span class="c-name">AfterBots</span></h1>
-    <p class="tagline">Hand-inked industrial robots, often with a companion. Rescue yours, then apply for the whitelist.</p>
+    <p class="tagline">Hand-inked industrial robots, often with a companion. Finish your work order, then apply for the whitelist.</p>
     <ol class="steps">
-      <li><span>1</span>Rescue a runaway</li>
-      <li><span>2</span>Ship your bot</li>
+      <li><span>1</span>Clock in with Discord</li>
+      <li><span>2</span>Finish the work order</li>
       <li><span>3</span>Apply for the job</li>
     </ol>
-    <a class="btn primary" href="#play">Clock in</a>
+    <a class="btn primary" href="#tasks">See the work order</a>
     </div>
     <div class="hero-art" id="hero-art" aria-hidden="true"></div>
   </section>
@@ -46,33 +46,19 @@
     <div class="row me-actions"><a class="btn primary" id="me-go" href="#play"></a><button class="btn ghost" type="button" id="me-out">Log out</button></div>
   </section>
 
-  <section id="play" class="panel">
-    <h2>Runaway rescue</h2>
-    <p class="hint" id="play-hint">Bots keep breaking out of the factory. Chase each one through the scrapyard: jump the scrap piles and duck the live cables. Clean dodges close the gap, hits let it pull away. Then rewire the fried bot before the battery dies: turn the tiles to route power from the battery to its core. 2 runaways, 3 sparks for the whole shift.</p>
-    <div id="stage" class="stage"></div>
+
+  <section id="tasks" class="panel">
+    <h2>Work order</h2>
+    <p class="hint">Tick off every job. The foreman checks the Discord ones himself.</p>
+    <ol class="reqs" id="reqs"></ol>
+    <p class="fine reqs-note" id="reqs-note"></p>
   </section>
 
-  <section id="pass" class="panel" hidden>
-    <div class="pass">
-      <div class="pass-card">
-        <h2 class="pass-tag">Passed QC</h2>
-        <div class="pass-art"><img id="pass-img" alt="Your piece"></div>
-      </div>
-      <div class="pass-info">
-        <p class="pass-name" id="pass-name"></p>
-        <ul class="traits" id="pass-traits"></ul>
-        <p class="fine">A preview from the real <span class="c-name">AfterBots</span> generator. It isn't the final mint.</p>
-        <div class="row">
-          <button class="btn" id="save-png" type="button">Save image</button>
-          <button class="btn ghost" id="replay" type="button">Play again</button>
-        </div>
-      </div>
-    </div>
-  </section>
+
 
   <section id="apply" class="panel locked" hidden>
     <h2>Employment application</h2>
-    <p class="hint" id="apply-lock">Pass your shift first. Your bot is attached to the application.</p>
+    <p class="hint" id="apply-lock">Finish every job on the work order to unlock the application.</p>
     <form id="apply-form" novalidate>
       <label>Wallet address
         <input name="wallet" id="f-wallet" autocomplete="off" spellcheck="false" placeholder="Paste your wallet address" required>
@@ -111,6 +97,6 @@
 <script src="engine.js"></script>
 <script src="app.js"></script>
 <script src="hero.js"></script>
-<script src="play.js"></script>
+
 </body>
 </html>

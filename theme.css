@@ -92,3 +92,17 @@ input:focus,textarea:focus{border-color:var(--accent);box-shadow:none}
 .dc-field.on{border:3px solid #1b1b1b;border-radius:0;background:#f6efdc;border-top:10px solid #ffc21a}
 .dc-field.on img{border-radius:0}.dc-field.on b{font:400 20px/1 'Saira Stencil One',sans-serif}
 .dc-switch{border-radius:0;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.1em}
+/* ---- requirements: a work order on a clipboard ---- */
+body{--x-theme:light}
+#tasks .reqs{gap:0;max-width:720px;background:#fffaf0;border:3px solid #1b1b1b;box-shadow:0 0 0 8px #b5a47f;padding:0}
+#tasks .reqs::before{content:'WORK ORDER · ALL JOBS REQUIRED';display:block;padding:20px 16px 8px;text-align:center;font:700 14px/1 'Barlow Condensed',sans-serif;letter-spacing:.3em;color:#1b1b1b;
+  background:repeating-linear-gradient(-45deg,#1b1b1b 0 10px,#ffc21a 10px 20px) top/100% 10px no-repeat,#ffc21a}
+#tasks .req{border:0;border-radius:0;border-bottom:1px solid #b5a47f;background:none;color:#3a2a20;padding:14px 18px}
+#tasks .req:nth-child(even){background:#f3ead4}
+#tasks .req-n{border-radius:0;border:2px solid #1b1b1b;opacity:1;font:700 16px/1 'Barlow Condensed',sans-serif}
+#tasks .req-label{font:700 20px/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em}
+#tasks .req-hint{color:#6e5e4a;font-size:15px}
+#tasks .req-mark{border-radius:0;border:3px solid #1b1b1b;width:30px;height:30px}
+#tasks .req.ok .req-mark{border-color:#1b1b1b;background:#ffc21a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12l5 6 11-12' fill='none' stroke='%231b1b1b' stroke-width='4'/%3E%3C/svg%3E") center/80% no-repeat}
+#tasks .req.ok .req-n{background:#1b1b1b;color:#ffc21a;border-color:#1b1b1b}
+#tasks .rq-input{border-radius:0}#tasks .rq-code{border-radius:0}
