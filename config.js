@@ -16,6 +16,10 @@ window.SITE = {
   // your collection's X account applicants must follow, e.g. 'driftersnft'
   xHandle: '',
   // posts applicants must like and repost, e.g. ['https://x.com/driftersnft/status/1234567890']
-  pinnedPosts: []
+  pinnedPosts: [],
+  // X accounts younger than this can't apply (0 turns the check off)
+  minXAgeDays: 30,
+  // optional word shown in step 3, e.g. 'Ordinals' gives "Submit your Ordinals wallet"
+  walletLabel: ''
   // applicants log in by proving their X account (a one-time code they post), then come back any time to check their status
 };
