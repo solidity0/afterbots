@@ -482,19 +482,34 @@ function renderEyes(cx, cy, style, rng, ink, eyeColor, uid, dark) {
   return out;
 }
 
-function renderMouth(cx, cy, style, rng, led) {
+function renderMouth(cx, cy, style, rng, led, mr) {
+  // mr (animate only): the mouth's own seeded stream, so the still art and every other trait stay exactly the same.
+  // Mouths "talk" in bursts with a rest between, each bot at its own pace
   let out = '';
+  const n2 = (v) => (+v).toFixed(2);
+  const talkDur = mr ? n2(2.2 + mr() * 1.6) : 0, talkAt = mr ? n2(mr() * 3) : 0;
+  // talk(rest, bursts): keyed values that move during the first ~65% and sit at rest for the remainder
+  const talkVals = (rest, pick) => { const v = [rest]; for (let i = 0; i < 6; i++) v.push(pick(i)); v.push(rest, rest); return v; };
+  const talkKeys = '0;0.09;0.18;0.27;0.36;0.45;0.54;0.65;1';
+  const talkAnim = (attr, vals, extra) => '<animate attributeName="' + attr + '" values="' + vals.join(';') + '" keyTimes="' + talkKeys + '" dur="' + talkDur + 's" begin="-' + talkAt + 's" repeatCount="indefinite"' + (extra || '') + '/>';
   const plate = (w, h) => '<rect x="' + (cx - w / 2) + '" y="' + (cy - h / 2) + '" width="' + w + '" height="' + h + '" rx="4" fill="#1a1c20" class="stroke" style="stroke-width:3.5px"/>';
   if (style === 'grille' || style === 'fang_grille') {
     // speaker grille: vertical slats in a dark plate
     out += plate(52, 20);
-    for (let k = 0; k < 6; k++) out += '<path d="M ' + (cx - 17.5 + k * 7) + ' ' + (cy - 5.5) + ' L ' + (cx - 17.5 + k * 7) + ' ' + (cy + 5.5) + '" stroke="#e3e8ee" stroke-width="3.2" stroke-linecap="round"/>';
+    for (let k = 0; k < 6; k++) {
+      const x = cx - 17.5 + k * 7, d = (h) => 'M ' + x + ' ' + +(cy - h).toFixed(2) + ' L ' + x + ' ' + +(cy + h).toFixed(2);
+      out += mr ? '<path d="' + d(5.5) + '" stroke="#e3e8ee" stroke-width="3.2" stroke-linecap="round">' + talkAnim('d', talkVals(d(5.5), () => d(1.5 + mr() * 6.5))) + '</path>'
+        : '<path d="' + d(5.5) + '" stroke="#e3e8ee" stroke-width="3.2" stroke-linecap="round"/>';
+    }
     if (style === 'fang_grille') for (const sd of [-1, 1]) out += '<path d="M ' + (cx + sd * 14) + ' ' + (cy + 8) + ' L ' + (cx + sd * 10) + ' ' + (cy + 20) + ' L ' + (cx + sd * 6) + ' ' + (cy + 8) + ' Z" fill="#f4efe2" class="stroke" style="stroke-width:2.5px;stroke-linejoin:round"/>';
     rng(); rng();
   } else if (style === 'vent') {
     // horizontal vent slots
     out += plate(52, 24);
-    for (let k = -1; k <= 1; k++) out += '<path d="M ' + (cx - 17) + ' ' + (cy + k * 6.5) + ' L ' + (cx + 17) + ' ' + (cy + k * 6.5) + '" stroke="#e3e8ee" stroke-width="3.4" stroke-linecap="round"/>';
+    for (let k = -1; k <= 1; k++) {
+      const ln = '<path d="M ' + (cx - 17) + ' ' + (cy + k * 6.5) + ' L ' + (cx + 17) + ' ' + (cy + k * 6.5) + '" stroke="#e3e8ee" stroke-width="3.4" stroke-linecap="round"/>';
+      out += mr && k ? '<g>' + ln + '<animateTransform attributeName="transform" type="translate" values="0 0;0 ' + (k * 2.2) + ';0 0" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" dur="' + n2(2.6 + mr() * 1.2) + 's" begin="-' + talkAt + 's" repeatCount="indefinite"/></g>' : ln;
+    }
     rng(); rng();
   } else if (style === 'zipper') {
     // a closed zipper: dark tape, light metal teeth interlocking along the seam, a slider and pull tab at one end.
@@ -511,13 +526,24 @@ function renderMouth(cx, cy, style, rng, led) {
     }
     // slider + pull tab on the right end
     const sx = cx + w / 2 - 1;
-    out += '<rect x="' + (sx - 4) + '" y="' + (cy - 6) + '" width="9" height="12" rx="2" fill="#c9d0d8" class="stroke" style="stroke-width:2px"/>';
-    out += '<rect x="' + (sx - 2.5) + '" y="' + (cy + 4) + '" width="6" height="12" rx="3" fill="#c9d0d8" class="stroke" style="stroke-width:2px"/>';
-    out += '<circle cx="' + (sx + 0.5) + '" cy="' + (cy + 12) + '" r="1.4" fill="#1a1c20"/>';
+    const tab = '<rect x="' + (sx - 2.5) + '" y="' + (cy + 4) + '" width="6" height="12" rx="3" fill="#c9d0d8" class="stroke" style="stroke-width:2px"/>' +
+      '<circle cx="' + (sx + 0.5) + '" cy="' + (cy + 12) + '" r="1.4" fill="#1a1c20"/>';
+    const slider = '<rect x="' + (sx - 4) + '" y="' + (cy - 6) + '" width="9" height="12" rx="2" fill="#c9d0d8" class="stroke" style="stroke-width:2px"/>';
+    if (mr) {
+      const zd = n2(5 + mr() * 3), sp = '0.45 0 0.55 1', run = -(w - 10);
+      out += '<g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;' + run + ' 0;' + run + ' 0;0 0" keyTimes="0;0.15;0.5;0.65;1" calcMode="spline" keySplines="' + [sp, sp, sp, sp].join(';') + '" dur="' + zd + 's" begin="-' + talkAt + 's" repeatCount="indefinite"/>' +
+        '<g>' + tab + '<animateTransform attributeName="transform" type="rotate" values="0 ' + (sx + 0.5) + ' ' + (cy + 5) + ';14 ' + (sx + 0.5) + ' ' + (cy + 5) + ';-10 ' + (sx + 0.5) + ' ' + (cy + 5) + ';0 ' + (sx + 0.5) + ' ' + (cy + 5) + '" keyTimes="0;0.3;0.7;1" calcMode="spline" keySplines="' + [sp, sp, sp].join(';') + '" dur="' + n2(+zd / 3) + 's" repeatCount="indefinite"/></g>' + slider + '</g>';
+    } else out += slider + tab;
   } else if (style === 'led_bar') {
     // a single glowing LED strip
-    out += plate(48, 14) + '<rect x="' + (cx - 18) + '" y="' + (cy - 2.5) + '" width="36" height="5" rx="2.5" fill="' + (led || '#5fe1ff') + '"/>' +
-      '<rect x="' + (cx - 21) + '" y="' + (cy - 5) + '" width="42" height="10" rx="5" fill="' + (led || '#5fe1ff') + '" opacity=".25"/>';
+    const bar = (x0, y0, bw, bh, r, op) => {
+      const rest = (fx) => 'x="' + n2(cx - bw * fx / 2) + '" width="' + n2(bw * fx) + '"';
+      if (!mr) return '<rect x="' + x0 + '" y="' + y0 + '" width="' + bw + '" height="' + bh + '" rx="' + r + '" fill="' + (led || '#5fe1ff') + '"' + (op ? ' opacity="' + op + '"' : '') + '/>';
+      const fs = talkVals(1, () => 0.25 + mr() * 0.75);
+      return '<rect ' + rest(1) + ' y="' + y0 + '" height="' + bh + '" rx="' + r + '" fill="' + (led || '#5fe1ff') + '"' + (op ? ' opacity="' + op + '"' : '') + '>' +
+        talkAnim('width', fs.map((f) => n2(bw * f))) + talkAnim('x', fs.map((f) => n2(cx - bw * f / 2))) + '</rect>';
+    };
+    out += plate(48, 14) + bar(cx - 18, cy - 2.5, 36, 5, 2.5) + bar(cx - 21, cy - 5, 42, 10, 5, '.25');
   } else if (style === 'jaws') {
     // jagged steel-trap teeth in a dark maw
     const w = 58, top = cy - 9, bot = cy + 11;
@@ -526,7 +552,7 @@ function renderMouth(cx, cy, style, rng, led) {
     const up = [[cx - w / 2, top + 4]], dn = [[cx - w / 2 + 6, bot]];
     for (let i = 0; i < 7; i++) { const x0 = cx - w / 2 + (i + 0.5) * (w / 7); up.push([x0, cy + 5], [cx - w / 2 + (i + 1) * (w / 7), top + 4]); }
     for (let i = 0; i < 6; i++) { const x0 = cx - w / 2 + 6 + (i + 0.5) * ((w - 12) / 6); dn.push([x0, cy + 1], [cx - w / 2 + 6 + (i + 1) * ((w - 12) / 6), bot]); }
-    out += fillPath(up.concat([[cx + w / 2, top + 4]]), '#f4efe2') + fillPath(dn, '#f4efe2');
+    out += fillPath(up.concat([[cx + w / 2, top + 4]]), '#f4efe2') + (mr ? '<g>' + fillPath(dn, '#f4efe2') + '<animateTransform attributeName="transform" type="translate" values="' + talkVals('0 0', (i) => '0 ' + (i % 2 ? 0 : -(3 + mr() * 2.5)).toFixed(2)).join(';') + '" keyTimes="' + talkKeys + '" dur="' + talkDur + 's" begin="-' + talkAt + 's" repeatCount="indefinite"/></g>' : fillPath(dn, '#f4efe2'));
     out += doubleStroke(closeLoop([[cx - w / 2, top + 4], [cx + w / 2, top + 4], [cx + w / 2 - 6, bot], [cx - w / 2 + 6, bot]]), rng, 1, 'stroke');
 
   }
@@ -1354,7 +1380,7 @@ function renderFromTraits(picks, index, seed, opts) {
     const bezelBottom = hh * 0.84 - 13, below = /fang|jaws/.test(picks.mouth.id) ? 22 : 14;
     mouthDy = Math.min(mouthDy, bezelBottom - below - 4);
   }
-  body += renderMouth(headCx, headCy + mouthDy, picks.mouth.id, rng, eyeColorHex || '#5fe1ff');
+  body += renderMouth(headCx, headCy + mouthDy, picks.mouth.id, rng, eyeColorHex || '#5fe1ff', anim ? mulberry32(((seed ?? 0) * 9203 + index * 113 + 17) >>> 0) : null);
   if (scary) {
     // heavy brow plates slanting down to the nose: the angry glare
     // plates sit ~6px clear of the camera-lens eyes (bezel r≈20 after the 1.06 eye scale); they used to rest on them
