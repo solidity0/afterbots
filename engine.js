@@ -10,6 +10,35 @@
 //   Browser: inlined into index.html by build.js -> window.AfterBotsGen
 // ============================================================
 
+// ---------- live head movement (same eight moves in every generator) ----------
+// One of: sway, nod, bobble(head), look_around, double_take, hop, tick_tock, shake, each with its own
+// speed, size and timing from r (a separate seeded stream, so still art never changes).
+// k scales distances, s scales angles (head-only compositions swing less). Returns { open, close };
+// the same pair can wrap several layers (e.g. hair behind the body) and they move in step.
+var LIVE_HEAD_MOVES = ['sway', 'nod', 'bobble', 'look_around', 'double_take', 'hop', 'tick_tock', 'shake'];
+function liveHeadMove(r, px, py, k, s) {
+  k = k || 1; s = s || 1;
+  var kind = LIVE_HEAD_MOVES[Math.floor(r() * LIVE_HEAD_MOVES.length)], a = (3 + r() * 5) * s, ph = (r() * 3).toFixed(2);
+  var fx = function (v) { return (+v).toFixed(2); };
+  var sp = function (lo, hi) { return fx(lo + r() * (hi - lo)); };
+  var R = function (v) { return fx(v) + ' ' + fx(px) + ' ' + fx(py); };
+  var T = function (x, y) { return fx(x * k) + ' ' + fx(y * k); };
+  var rot = function (vals, dur, keys, extra) { return '<animateTransform attributeName="transform" type="rotate" values="' + vals.map(R).join(';') + '"' + (keys ? ' keyTimes="' + keys + '"' : '') + ' dur="' + dur + 's" begin="-' + ph + 's" repeatCount="indefinite"' + (extra || '') + '/>'; };
+  var mov = function (vals, dur, keys) { return '<animateTransform attributeName="transform" type="translate" values="' + vals.map(function (v) { return T(v[0], v[1]); }).join(';') + '"' + (keys ? ' keyTimes="' + keys + '"' : '') + ' dur="' + dur + 's" begin="-' + ph + 's" repeatCount="indefinite"/>'; };
+  var ro = '', tr = '', d, kt;
+  switch (kind) {
+    case 'sway': ro = rot([-a, a, -a], sp(2.4, 4.2)); break;
+    case 'nod': d = sp(1.2, 2); kt = '0;.15;.3;.42;.55;1'; ro = rot([0, a * 0.8, 0, a * 0.5, 0, 0], d, kt); tr = mov([[0, 0], [0, 3], [0, 0], [0, 2], [0, 0], [0, 0]], d, kt); break;
+    case 'bobble': ro = rot([0, a * 1.6, -a * 1.2, a * 0.8, -a * 0.45, a * 0.2, 0, 0], sp(2, 3.2), '0;.08;.18;.28;.38;.48;.58;1'); break;
+    case 'look_around': d = sp(4, 6.5); kt = '0;.1;.35;.45;.7;.8;1'; ro = rot([0, -a * 1.3, -a * 1.3, a * 1.3, a * 1.3, 0, 0], d, kt); tr = mov([[0, 0], [-4, 0], [-4, 0], [4, 0], [4, 0], [0, 0], [0, 0]], d, kt); break;
+    case 'double_take': ro = rot([0, 0, a, 0, a * 2.2, a * 2.2, 0], sp(3, 4.5), '0;.4;.45;.52;.6;.8;1'); break;
+    case 'hop': d = sp(1, 1.6); tr = mov([[0, 0], [0, -9], [0, 0], [0, 1.5], [0, 0], [0, 0]], d, '0;.2;.4;.48;.56;1'); ro = rot([0, -a * 0.4, 0, 0], d, '0;.2;.4;1'); break;
+    case 'tick_tock': ro = rot([-a, a], sp(0.8, 1.4), '', ' calcMode="discrete"'); break;
+    case 'shake': ro = rot([0, 0, -a, a, -a, a, 0, 0], sp(2.6, 4), '0;.5;.56;.62;.68;.74;.8;1'); break;
+  }
+  return { kind: kind, open: '<g data-move="' + kind + '">' + ro + '<g>' + tr, close: '</g></g>' };
+}
+
 function mulberry32(seed) {
   let a = seed >>> 0;
   return function () {
@@ -1260,6 +1289,7 @@ function renderFromTraits(picks, index, seed, opts) {
   };
 
   // ---- head ----
+  const headMark = body.length; // live: the whole head section moves on the neck
   body += renderHair(headCx, headTop, picks.hair.id, rng, (x) => { const t = topYAt(headPts, x); return Number.isFinite(t) ? t + 3 : headTop; });
   body += block(headPts, 'h', headPaint);
   const headOutline = closeLoop(headPts);
@@ -1340,6 +1370,7 @@ function renderFromTraits(picks, index, seed, opts) {
       '<circle cx="' + (dx - 1) + '" cy="' + (dy + dl + 1) + '" r="1.3" fill="#ffffff" opacity=".5"/>';
   }
 
+  if (opts && opts.animate) { const hb = bottomYAt(headPts, headCx), hm = liveHeadMove(mulberry32(((seed ?? 0) * 7717 + index * 131 + 4019) >>> 0), headCx, Number.isFinite(hb) ? hb : headCy + 80, 1, 0.8); body = body.slice(0, headMark) + hm.open + body.slice(headMark) + hm.close; }
   // ---- neck + chest ----
   const neck = chalkLine([[headCx, neckTop - 2], [headCx, neckTop + neckLen + 2]], rng, 0.8); // rng draw kept
   void neck;
