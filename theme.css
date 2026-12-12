@@ -124,9 +124,9 @@ body{--x-theme:light}
 }
 @media(max-width:360px){.dc-top svg{display:none}.top .brand{font-size:17px}}
 .top .mu-btn{--mu-slash-bg:#1b1b1b}
-/* ===== layout v2: Check my spot sits beside the name, the radio floats bottom right, the pitch is a two-column work order ===== */
+/* ===== layout v2: Check my spot sits at the right end of the top bar, the radio floats bottom right, the pitch is a two-column work order ===== */
 .top{justify-content:flex-start;gap:0}
-.top .dc-top{margin-left:0!important;order:2}
+.top .dc-top{margin-left:auto!important;order:2}
 .top .brand{order:1}
 .top .social:empty{display:none}
 .mu-btn.mu-float{width:auto;height:52px;padding:0 16px;border:3px solid #1b1b1b;border-radius:4px;background:#ffc21a;color:#1b1b1b;font:700 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;box-shadow:4px 4px 0 #1b1b1b;opacity:1;--mu-slash-bg:#ffc21a}
