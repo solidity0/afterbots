@@ -143,3 +143,10 @@ body{--x-theme:light}
   .hero .btn.primary{grid-area:cta;justify-self:stretch}
 }
 @media(min-width:861px){.hero h1{font-size:clamp(60px,8.4vw,118px)}}
+
+/* trait drop-down: a riveted factory panel with hazard stripes and a status LED (amber shut, green open) */
+.tv-sum{background:radial-gradient(circle at 8px 8px,#8a7a62 2px,transparent 3px),radial-gradient(circle at calc(100% - 8px) 8px,#8a7a62 2px,transparent 3px),radial-gradient(circle at 8px calc(100% - 8px),#8a7a62 2px,transparent 3px),radial-gradient(circle at calc(100% - 8px) calc(100% - 8px),#8a7a62 2px,transparent 3px),var(--plate);color:var(--rust);border:0;border-left:14px solid;border-image:repeating-linear-gradient(45deg,#ffb000 0 8px,#1a1a1a 8px 16px) 14;border-radius:0;padding:13px 16px;font:400 20px/1 'Saira Stencil One',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.tv-sum-t::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:10px;vertical-align:middle;background:#ffb000;box-shadow:0 0 8px #ffb000}
+.tv-more[open]>.tv-sum .tv-sum-t::before{background:#3dff6a;box-shadow:0 0 8px #3dff6a}
+.tv-sum-n{font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-2);opacity:1}
+.tv-sum::after{border-color:var(--rust)}
