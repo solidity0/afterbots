@@ -1178,9 +1178,13 @@ function renderFromTraits(picks, index, seed, opts) {
     body += liveOn && sky ? '<g><animateTransform attributeName="transform" type="translate" values="0 0;' + (picks.sky.id === 'comet' ? '10 4' : '0 -4') + ';0 0" dur="' + ls(4 + lr() * 2) + 's" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0.65;1" dur="' + ls(2.5 + lr() * 2) + 's" repeatCount="indefinite"/>' + sky + '</g>' : sky; }
 
   const grassColorHex = picks.grassColor.hex || '#34c25a';
+  const sceneFrom = body.length; // ground, grass and shadows: still scenery (see opts.parts)
   { const gnd = renderGround(SW, groundY, picks.ground.id, rng, grassColorHex, deco);
     // grass sways from the ground line (skew pivots at groundY, so the ground itself stays put)
-    body += '<g transform="translate(' + -OX + ' 0)">' + (liveOn ? '<g transform="translate(0 ' + groundY + ')"><g><animateTransform attributeName="transform" type="skewX" values="0;3;0;-3;0" dur="' + ls(3.5 + lr() * 2) + 's" repeatCount="indefinite"/><g transform="translate(0 ' + -groundY + ')">' + gnd + '</g></g></g>' : gnd) + '</g>'; }
+    // gallery tiles (opts.tile) keep the grass still: its ~250 blades swaying on every tile at once is what made the
+    // live gallery stutter. The viewer and exports keep the sway. (The timing draw is made either way.)
+    const gDur = ls(3.5 + lr() * 2), gLive = liveOn && !(opts && opts.tile);
+    body += '<g transform="translate(' + -OX + ' 0)">' + (gLive ? '<g transform="translate(0 ' + groundY + ')"><g><animateTransform attributeName="transform" type="skewX" values="0;3;0;-3;0" dur="' + gDur + 's" repeatCount="indefinite"/><g transform="translate(0 ' + -groundY + ')">' + gnd + '</g></g></g>' : gnd) + '</g>'; }
 
   // ---- shadows: soft ground shadow + offset drop shadow of the silhouette ----
   const shadowCol = dark ? '#000000' : '#1c1c1c';
@@ -1191,6 +1195,7 @@ function renderFromTraits(picks, index, seed, opts) {
   for (const a of arms) if (a.pts[0][1] < groundY - 20) sil += tube(a.pts, 20, shadowCol);
   sil += tube(legL, 20, shadowCol) + tube(legR, 20, shadowCol);
   body += '<g transform="translate(' + sdx + ' ' + sdy + ')" fill="' + shadowCol + '" opacity="' + sOp + '">' + sil + '</g>';
+  const sceneTo = body.length;
 
   // ---- limbs, drawn under head/chest ----
   const limb = (pts, jit, thin, col) => {
@@ -1593,6 +1598,17 @@ function renderFromTraits(picks, index, seed, opts) {
     '#piece' + uid + ' .scorchFill{fill:' + ink + ';opacity:.18;}' +
     '</style>';
 
+  // opts.parts (live gallery tiles): split into the still scenery (background, ground, grass, shadows), which the page
+  // draws once as an image, and the live layer (sky, robot, companion) with a <!--SCENE--> slot for that image.
+  // Redrawing ~350 still shapes on every frame of every tile is what made the gallery stutter.
+  if (opts && opts.parts) {
+    const open = '<svg id="piece' + uid + '" viewBox="' + -OX + ' 0 ' + SW + ' ' + H + '" width="' + SW + '" height="' + H + '" xmlns="http://www.w3.org/2000/svg"><defs>' + defs + '</defs>';
+    return {
+      box: { x: -OX, y: 0, w: SW, h: H },
+      scene: open + '<rect x="' + -OX + '" y="0" width="' + SW + '" height="' + H + '" fill="' + bg.hex + '"/>' + style + back + '<g>' + body.slice(sceneFrom, sceneTo) + '</g></svg>',
+      live: open + '<!--SCENE-->' + style + ((opts && opts.animate) ? ambientBg(-OX, 0, SW, H, uid, seed, index) : '') + '<g>' + body.slice(0, sceneFrom) + body.slice(sceneTo) + '</g></svg>'
+    };
+  }
   return '<svg id="piece' + uid + '" viewBox="' + -OX + ' 0 ' + SW + ' ' + H + '" width="' + SW + '" height="' + H + '" xmlns="http://www.w3.org/2000/svg">' +
     '<defs>' + defs + '</defs>' +
     '<rect x="' + -OX + '" y="0" width="' + SW + '" height="' + H + '" fill="' + bg.hex + '"/>' + style +
@@ -1838,7 +1854,7 @@ function generatePiece(index, seed, tier, opts) {
 }
 
 // Draws a piece produced with { render: false } (or re-draws any piece).
-function renderPiece(p, o) { return renderFromTraits(p.picks, p.renderIndex, p.seed, { isOneOfOne: p.isOneOfOne, animate: !!(o && o.animate) }); }
+function renderPiece(p, o) { return renderFromTraits(p.picks, p.renderIndex, p.seed, { isOneOfOne: p.isOneOfOne, animate: !!(o && o.animate), tile: !!(o && o.tile), parts: !!(o && o.parts) }); }
 
 function generateBatch(count, seed, tier, opts) {
   const out = [];
