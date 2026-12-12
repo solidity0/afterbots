@@ -552,7 +552,12 @@ function renderMouth(cx, cy, style, rng, led, mr) {
     const up = [[cx - w / 2, top + 4]], dn = [[cx - w / 2 + 6, bot]];
     for (let i = 0; i < 7; i++) { const x0 = cx - w / 2 + (i + 0.5) * (w / 7); up.push([x0, cy + 5], [cx - w / 2 + (i + 1) * (w / 7), top + 4]); }
     for (let i = 0; i < 6; i++) { const x0 = cx - w / 2 + 6 + (i + 0.5) * ((w - 12) / 6); dn.push([x0, cy + 1], [cx - w / 2 + 6 + (i + 1) * ((w - 12) / 6), bot]); }
-    out += fillPath(up.concat([[cx + w / 2, top + 4]]), '#f4efe2') + (mr ? '<g>' + fillPath(dn, '#f4efe2') + '<animateTransform attributeName="transform" type="translate" values="' + talkVals('0 0', (i) => '0 ' + (i % 2 ? 0 : -(3 + mr() * 2.5)).toFixed(2)).join(';') + '" keyTimes="' + talkKeys + '" dur="' + talkDur + 's" begin="-' + talkAt + 's" repeatCount="indefinite"/></g>' : fillPath(dn, '#f4efe2'));
+    // animated: both rows of teeth snap together in bites (upper row down, lower row up), each bite its own depth
+    if (mr) {
+      const bites = talkVals(0, (i) => i % 2 ? 0 : 1.8 + mr() * 1.6);
+      const move = (inner, dir) => '<g>' + inner + '<animateTransform attributeName="transform" type="translate" values="' + bites.map((v) => '0 ' + (dir * v).toFixed(2)).join(';') + '" keyTimes="' + talkKeys + '" dur="' + talkDur + 's" begin="-' + talkAt + 's" repeatCount="indefinite"/></g>';
+      out += move(fillPath(up.concat([[cx + w / 2, top + 4]]), '#f4efe2'), 1) + move(fillPath(dn, '#f4efe2'), -1);
+    } else out += fillPath(up.concat([[cx + w / 2, top + 4]]), '#f4efe2') + fillPath(dn, '#f4efe2');
     out += doubleStroke(closeLoop([[cx - w / 2, top + 4], [cx + w / 2, top + 4], [cx + w / 2 - 6, bot], [cx - w / 2 + 6, bot]]), rng, 1, 'stroke');
 
   }
