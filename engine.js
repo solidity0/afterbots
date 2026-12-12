@@ -1443,13 +1443,19 @@ function renderFromTraits(picks, index, seed, opts) {
     for (let x = cx0 + 6; x < cx1 - 2; x += 8) w += L([[x, cTop + 2], [x, cBot - 2]], '#1f252d', 1);
     for (const [x, y] of [[cx0 - 1, cTop - 1], [cx1 + 1, cTop - 1], [cx0 - 1, cBot + 1], [cx1 + 1, cBot + 1]]) w += C(x, y, 2, '#c9d0d8', 0.9);
     const glowCol = eyeColorHex || '#5fe1ff';
+    // live internals (animate only; own timing stream, so the still art and every other draw are unchanged)
+    const ir = mulberry32(((seed ?? 0) * 7349 + index * 97 + 11) >>> 0), ip = () => (ir() * 4).toFixed(2), id2 = (a, b) => (a + ir() * (b - a)).toFixed(2);
+    const anim = (el, a) => liveOn ? el.replace(/\/>$/, '>' + a + '</' + el.match(/^<(\w+)/)[1] + '>') : el;
+    const spin = (inner, x, y, dur, dir) => liveOn ? '<g>' + inner + '<animateTransform attributeName="transform" type="rotate" values="0 ' + f1(x) + ' ' + f1(y) + ';' + (dir * 360) + ' ' + f1(x) + ' ' + f1(y) + '" dur="' + dur + 's" repeatCount="indefinite"/></g>' : inner;
+    const swing = (inner, x, y, vals, dur) => liveOn ? '<g>' + inner + '<animateTransform attributeName="transform" type="rotate" values="' + vals.map((v) => v + ' ' + f1(x) + ' ' + f1(y)).join(';') + '" keyTimes="' + vals.map((v, i) => (i / (vals.length - 1)).toFixed(3)).join(';') + '" calcMode="spline" keySplines="' + Array(vals.length - 1).fill('0.45 0 0.55 1').join(';') + '" dur="' + dur + 's" begin="-' + ip() + 's" repeatCount="indefinite"/></g>' : inner;
+    const blink = (vals, dur) => '<animate attributeName="opacity" values="' + vals + '" dur="' + dur + 's" begin="-' + ip() + 's" repeatCount="indefinite"/>';
 
     if (kind === 'circuit') {
       const bw = Math.min(46, cw * 1.1), bh = Math.min(30, cH * 0.36), bx = headCx - bw / 2, byy = cTop + 8;
       w += R(bx, byy, bw, bh, 3, '#262c35', 2.2);
       for (let k = 0; k < 6; k++) w += L([[bx + 5 + k * ((bw - 10) / 5), byy + 3], [bx + 5 + k * ((bw - 10) / 5), byy + bh * 0.42]], '#8a929c', 1.6);
       w += R(headCx - bw * 0.22, byy + bh * 0.5, bw * 0.44, bh * 0.36, 1.5, copper, 1.2) + R(headCx - bw * 0.13, byy + bh * 0.56, bw * 0.26, bh * 0.22, 1, '#1a1d22', 0);
-      ['#7dff3a', '#ffb020', '#ff3b3b', '#5fe1ff'].forEach((c, k) => { w += C(bx + bw - 5, byy + 5 + k * ((bh - 10) / 3), 1.5, c, 0); });
+      ['#7dff3a', '#ffb020', '#ff3b3b', '#5fe1ff'].forEach((c, k) => { w += anim(C(bx + bw - 5, byy + 5 + k * ((bh - 10) / 3), 1.5, c, 0), blink(k % 2 ? '1;1;.15;1' : '1;.15;1;1', id2(0.8, 2.2))); });
       for (let k = 0; k < 4; k++) { const py = byy + 6 + k * ((bh - 12) / 3); w += L([[bx, py], [bx - 3, py]], '#c9d0d8', 1.3) + L([[bx + bw, py], [bx + bw + 3, py]], '#c9d0d8', 1.3); }
       w += R(headCx - 8, hubY + 4, 16, byy - hubY - 3, 1, '#1a1a1a', 0);
       ['#c8302a', '#e8b020', '#2e9e4f', '#2a6fd6', '#e8e8e8'].forEach((c, k) => { const x = headCx - 6 + k * 3; w += L([[x, hubY + 5], [x, byy + 1]], c, 1.6); });
@@ -1461,9 +1467,12 @@ function renderFromTraits(picks, index, seed, opts) {
       w += L([[icL, icY + icH + 3], [icL, cellY + 4], [headCx - cellW / 2, cellY + 4]], copper, 1.6) + L([[icR, icY + icH + 3], [icR, cellY + 4], [headCx + cellW / 2, cellY + 4]], copper, 1.6);
       for (const [x, y] of [[icL, byy + 6], [icR, byy + 6 + (bh - 12) / 3]]) w += pad(x, y);
       w += ic(icL) + ic(icR);
-      for (let k = -1; k <= 1; k++) { const x = headCx + k * 7; w += R(x - 2.8, icY + 1, 5.6, 10, 1.8, k === 0 ? '#2a6fd6' : '#1d2026', 1.2) + R(x - 2.8, icY + 1, 5.6, 2.4, 1, '#c9d0d8', 0); }
+      for (let k = -1; k <= 1; k++) { const x = headCx + k * 7; w += (k === 0 ? anim(R(x - 2.8, icY + 1, 5.6, 10, 1.8, '#2a6fd6', 1.2), '<animate attributeName="fill" values="#2a6fd6;#7fb4ff;#2a6fd6" dur="' + id2(1.2, 2) + 's" repeatCount="indefinite"/>') : R(x - 2.8, icY + 1, 5.6, 10, 1.8, '#1d2026', 1.2)) + R(x - 2.8, icY + 1, 5.6, 2.4, 1, '#c9d0d8', 0); }
       w += R(headCx - cellW / 2, cellY, cellW, 10, 2, '#2b2f36', 1.8) + R(headCx + cellW / 2, cellY + 3, 2.5, 4, 0.8, '#c9d0d8', 0);
-      for (let k = 0; k < 4; k++) w += R(headCx - cellW / 2 + 3 + k * ((cellW - 6) / 4), cellY + 2.5, (cellW - 6) / 4 - 1.5, 5, 0.8, k < 3 ? '#7dff3a' : '#3a3f46', 0);
+      // live: the battery charges bar by bar, then drops back to three
+      const chg = id2(3, 4.5);
+      for (let k = 0; k < 4; k++) w += anim(R(headCx - cellW / 2 + 3 + k * ((cellW - 6) / 4), cellY + 2.5, (cellW - 6) / 4 - 1.5, 5, 0.8, k < 3 ? '#7dff3a' : '#3a3f46', 0),
+        '<animate attributeName="fill" values="' + [3, 1, 2, 3, 4].map((n) => k < n ? '#7dff3a' : '#3a3f46').join(';') + '" keyTimes="0;.2;.4;.6;.8" calcMode="discrete" dur="' + chg + 's" repeatCount="indefinite"/>');
       shoulderEnds.forEach((e, k) => { w += harness(toShoulder(headCx + (k ? 10 : -10), hubY, k), strandSets[k], [0.5]); });
       hipEnds.forEach((e, k) => { w += harness(toHip(headCx + (k ? 1 : -1) * (cellW / 2 - 4), cellY + 10, k), strandSets[k + 2], []); });
     } else if (kind === 'reactor') {
@@ -1479,15 +1488,23 @@ function renderFromTraits(picks, index, seed, opts) {
       w += pipe([[headCx, hubY + 4], [headCx, hubY + 10], [headCx, cy - rr - 6], [headCx, cy - rr + 2]], '#e8641a', 5.2, '#1a1a1a');
       w += C(headCx, cy, rr + 4, '#59616b', 2.6) + C(headCx, cy, rr, '#0b0d12', 1.8);
       for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; w += C(headCx + Math.cos(a) * (rr + 2), cy + Math.sin(a) * (rr + 2), 1.4, '#c9d0d8', 0); }
-      w += C(headCx, cy, rr * 0.82, glowCol, 0, ' opacity=".25"') + C(headCx, cy, rr * 0.6, glowCol, 0, ' opacity=".55"') + C(headCx, cy, rr * 0.38, glowCol, 1.2) + C(headCx, cy, rr * 0.16, '#ffffff', 0);
-      for (let k = 0; k < 3; k++) { const a = k * 2 * Math.PI / 3 - Math.PI / 2; w += L([[headCx + Math.cos(a) * rr * 0.42, cy + Math.sin(a) * rr * 0.42], [headCx + Math.cos(a) * rr * 0.78, cy + Math.sin(a) * rr * 0.78]], '#0b0d12', 2.2); }
+      const pd = id2(1.6, 2.4);
+      w += anim(C(headCx, cy, rr * 0.82, glowCol, 0, ' opacity=".25"'), '<animate attributeName="opacity" values=".25;.6;.25" dur="' + pd + 's" repeatCount="indefinite"/>') + anim(C(headCx, cy, rr * 0.6, glowCol, 0, ' opacity=".55"'), '<animate attributeName="opacity" values=".55;.9;.55" dur="' + pd + 's" repeatCount="indefinite"/>') + C(headCx, cy, rr * 0.38, glowCol, 1.2) + C(headCx, cy, rr * 0.16, '#ffffff', 0);
+      let spokes = '';
+      for (let k = 0; k < 3; k++) { const a = k * 2 * Math.PI / 3 - Math.PI / 2; spokes += L([[headCx + Math.cos(a) * rr * 0.42, cy + Math.sin(a) * rr * 0.42], [headCx + Math.cos(a) * rr * 0.78, cy + Math.sin(a) * rr * 0.78]], '#0b0d12', 2.2); }
+      w += spin(spokes, headCx, cy, id2(5, 8), ir() < 0.5 ? 1 : -1);
     } else if (kind === 'hydraulics') {
       // pump with a pressure gauge; pistons drive each arm and leg; pipes with red valve wheels
       const pw = Math.min(34, cw * 0.9), ph = Math.min(26, cH * 0.32), px0 = headCx - pw / 2, py0 = cMid - ph / 2 - 4;
       const piston = (x0, y0, x1, y1) => {
         const mx = x0 + (x1 - x0) * 0.55, my = y0 + (y1 - y0) * 0.55, a = Math.atan2(y1 - y0, x1 - x0), nx = -Math.sin(a) * 5, ny = Math.cos(a) * 5;
-        return '<path d="M ' + f1(x0 + nx) + ' ' + f1(y0 + ny) + ' L ' + f1(mx + nx) + ' ' + f1(my + ny) + ' L ' + f1(mx - nx) + ' ' + f1(my - ny) + ' L ' + f1(x0 - nx) + ' ' + f1(y0 - ny) + ' Z" fill="#59616b" stroke="' + ink + '" stroke-width="1.8" stroke-linejoin="round"/>' +
-          L([[mx, my], [x1, y1]], ink, 5) + L([[mx, my], [x1, y1]], '#d8dee6', 2.6) + C(mx, my, 2.2, '#3a3f46', 1);
+        const cyl = '<path d="M ' + f1(x0 + nx) + ' ' + f1(y0 + ny) + ' L ' + f1(mx + nx) + ' ' + f1(my + ny) + ' L ' + f1(mx - nx) + ' ' + f1(my - ny) + ' L ' + f1(x0 - nx) + ' ' + f1(y0 - ny) + ' Z" fill="#59616b" stroke="' + ink + '" stroke-width="1.8" stroke-linejoin="round"/>';
+        const rod = L([[mx, my], [x1, y1]], ink, 5) + L([[mx, my], [x1, y1]], '#d8dee6', 2.6), collarC = C(mx, my, 2.2, '#3a3f46', 1);
+        if (!liveOn) return cyl + rod + collarC;
+        // live: the cylinder pumps along its rod (an extra stretch of rod underneath fills the gap it leaves)
+        const ux = Math.cos(a), uy = Math.sin(a), k = 4, d = id2(1.1, 1.8);
+        const under = L([[mx - ux * (k + 2), my - uy * (k + 2)], [mx, my]], ink, 5) + L([[mx - ux * (k + 2), my - uy * (k + 2)], [mx, my]], '#d8dee6', 2.6);
+        return under + '<g>' + cyl + collarC + '<animateTransform attributeName="transform" type="translate" values="0 0;' + f1(-ux * k) + ' ' + f1(-uy * k) + ';0 0" keyTimes="0;.5;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" dur="' + d + 's" repeatCount="indefinite"/></g>' + rod;
       };
       shoulderEnds.forEach(([ex, ey], k) => { w += piston(headCx + (k ? 1 : -1) * pw * 0.35, py0, ex, ey); });
       hipEnds.forEach(([ex, ey], k) => { w += piston(headCx + (k ? 1 : -1) * pw * 0.35, py0 + ph, ex, ey); });
@@ -1495,12 +1512,12 @@ function renderFromTraits(picks, index, seed, opts) {
       for (const sd of [-1, 1]) {
         const x = headCx + sd * 6, P = [[x, hubY + 4], [x, hubY + 14], [x + sd * 8, py0 - 10], [x + sd * 8, py0]];
         w += pipe(P, '#b8c2cc', 3.4);
-        const v = cub(P, 0.55); w += C(v[0], v[1], 4.2, '#c8302a', 1.4) + L([[v[0] - 3, v[1]], [v[0] + 3, v[1]]], '#1a1a1a', 1) + L([[v[0], v[1] - 3], [v[0], v[1] + 3]], '#1a1a1a', 1);
+        const v = cub(P, 0.55); w += C(v[0], v[1], 4.2, '#c8302a', 1.4) + swing(L([[v[0] - 3, v[1]], [v[0] + 3, v[1]]], '#1a1a1a', 1) + L([[v[0], v[1] - 3], [v[0], v[1] + 3]], '#1a1a1a', 1), v[0], v[1], [0, sd * 90, sd * 90, 0], id2(5, 7));
       }
       w += R(px0, py0, pw, ph, 3, '#3a4250', 2.2);
       for (let k = 0; k < 3; k++) w += L([[px0 + 4, py0 + 5 + k * 5], [px0 + pw * 0.45, py0 + 5 + k * 5]], '#8a929c', 1.4);
       const gx = px0 + pw * 0.72, gy = py0 + ph / 2, gr = Math.min(8, ph * 0.34);
-      w += C(gx, gy, gr, '#f2efe6', 1.6) + L([[gx, gy], [gx + gr * 0.6, gy - gr * 0.5]], '#c8302a', 1.4) + C(gx, gy, 1.2, '#1a1a1a', 0);
+      w += C(gx, gy, gr, '#f2efe6', 1.6) + swing(L([[gx, gy], [gx + gr * 0.6, gy - gr * 0.5]], '#c8302a', 1.4), gx, gy, [0, -35, -20, -45, 0], id2(2.2, 3.2)) + C(gx, gy, 1.2, '#1a1a1a', 0);
       for (let k = 0; k < 5; k++) { const a = Math.PI * (0.8 + k * 0.35); w += L([[gx + Math.cos(a) * gr * 0.75, gy + Math.sin(a) * gr * 0.75], [gx + Math.cos(a) * gr * 0.95, gy + Math.sin(a) * gr * 0.95]], '#1a1a1a', 0.8); }
       w += R(headCx - pw * 0.4, py0 + ph + 3, pw * 0.8, 6, 2, '#2b2f36', 1.4);
     } else if (kind === 'gearbox') {
@@ -1520,8 +1537,11 @@ function renderFromTraits(picks, index, seed, opts) {
       // drive belt to a motor near the top
       const mx = headCx + cw * 0.55, my = cTop + 12;
       w += L([[g2x, g2y - g2r * 0.5], [mx, my - 4]], '#1a1a1a', 3) + L([[g2x + g2r * 0.5, g2y], [mx + 5, my + 2]], '#1a1a1a', 3);
-      w += gear(g1x, g1y, gR, 10, '#c9a227', 0.1) + gear(g2x, g2y, g2r, 8, '#9aa3ad', 0.35) + gear(g3x, g3y, g3r, 7, '#b4532a', 0.2);
-      w += R(mx - 9, my - 8, 18, 16, 3, '#2a6fd6', 1.8) + C(mx, my, 4, '#c9d0d8', 1.2) + L([[mx - 6, my - 8], [mx - 6, my + 8]], '#1a3f80', 1.4) + L([[mx + 6, my - 8], [mx + 6, my + 8]], '#1a3f80', 1.4);
+      // live: the belt runs (moving dashes), the gears turn in mesh (speed by tooth count, neighbours opposite ways)
+      const gT = +id2(7, 10), gd = ir() < 0.5 ? 1 : -1;
+      if (liveOn) for (const [a1, b1] of [[[g2x, g2y - g2r * 0.5], [mx, my - 4]], [[g2x + g2r * 0.5, g2y], [mx + 5, my + 2]]]) w += anim(L([a1, b1], '#6b7380', 1.2, ' stroke-dasharray="2 4"'), '<animate attributeName="stroke-dashoffset" values="0;' + (gd * 12) + '" dur="' + (gT / 10).toFixed(2) + 's" repeatCount="indefinite"/>');
+      w += spin(gear(g1x, g1y, gR, 10, '#c9a227', 0.1), g1x, g1y, gT.toFixed(2), gd) + spin(gear(g2x, g2y, g2r, 8, '#9aa3ad', 0.35), g2x, g2y, (gT * 0.8).toFixed(2), -gd) + spin(gear(g3x, g3y, g3r, 7, '#b4532a', 0.2), g3x, g3y, (gT * 0.7).toFixed(2), -gd);
+      w += R(mx - 9, my - 8, 18, 16, 3, '#2a6fd6', 1.8) + spin(C(mx, my, 4, '#c9d0d8', 1.2) + (liveOn ? L([[mx, my - 3.2], [mx, my]], '#1a3f80', 1.2) : ''), mx, my, (gT / 6).toFixed(2), gd) + L([[mx - 6, my - 8], [mx - 6, my + 8]], '#1a3f80', 1.4) + L([[mx + 6, my - 8], [mx + 6, my + 8]], '#1a3f80', 1.4);
     } else if (kind === 'coolant') {
       // two glass coolant tanks with bubbling liquid, a finned radiator, coolant pipes out
       const tw = Math.min(14, cw * 0.36), th = cH * 0.7, ty = cTop + cH * 0.12, liquid = glowCol;
@@ -1535,8 +1555,11 @@ function renderFromTraits(picks, index, seed, opts) {
       for (const sd of [-1, 1]) {
         const x = headCx + sd * cw * 0.62;
         w += R(x - tw / 2, ty, tw, th, tw / 2, '#2a3038', 2);
-        w += R(x - tw / 2 + 2, ty + th * 0.3, tw - 4, th * 0.7 - 2, (tw - 4) / 2, liquid, 0, ' opacity=".85"');
-        for (let k = 0; k < 4; k++) w += C(x + (k % 2 ? 2 : -2), ty + th * (0.45 + k * 0.12), 1.3 + (k % 2) * 0.6, '#ffffff', 0, ' opacity=".7"');
+        const lq = ty + th * 0.3, sl = id2(2.6, 3.6);
+        w += anim(R(x - tw / 2 + 2, lq, tw - 4, th * 0.7 - 2, (tw - 4) / 2, liquid, 0, ' opacity=".85"'), '<animate attributeName="y" values="' + f1(lq) + ';' + f1(lq - 2.5) + ';' + f1(lq) + '" dur="' + sl + 's" repeatCount="indefinite"/><animate attributeName="height" values="' + f1(th * 0.7 - 2) + ';' + f1(th * 0.7 + 0.5) + ';' + f1(th * 0.7 - 2) + '" dur="' + sl + 's" repeatCount="indefinite"/>');
+        // live: bubbles rise from the bottom of the liquid and pop at the top
+        for (let k = 0; k < 4; k++) { const by0 = ty + th * (0.45 + k * 0.12), bd = id2(1.8, 3), bb = ip();
+          w += anim(C(x + (k % 2 ? 2 : -2), by0, 1.3 + (k % 2) * 0.6, '#ffffff', 0, ' opacity=".7"'), '<animate attributeName="cy" values="' + f1(ty + th - 4) + ';' + f1(lq + 2) + '" dur="' + bd + 's" begin="-' + bb + 's" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.8;.8;0" keyTimes="0;.15;.85;1" dur="' + bd + 's" begin="-' + bb + 's" repeatCount="indefinite"/>'); }
         w += L([[x - tw / 2 + 2.5, ty + 4], [x - tw / 2 + 2.5, ty + th - 4]], '#ffffff', 1.2, ' opacity=".35"');
         w += R(x - tw / 2 - 1.5, ty - 3, tw + 3, 5, 1.5, '#8a929c', 1.3) + R(x - tw / 2 - 1.5, ty + th - 2, tw + 3, 5, 1.5, '#8a929c', 1.3);
       }
@@ -1544,7 +1567,7 @@ function renderFromTraits(picks, index, seed, opts) {
       w += pipe([[headCx, hubY + 4], [headCx, hubY + 12], [headCx, ry0 - 8], [headCx, ry0]], '#2fb7c9', 4);
       w += R(rx0, ry0, rw, rh, 2, '#3a4250', 2);
       for (let x = rx0 + 3; x < rx0 + rw - 2; x += 3.2) w += L([[x, ry0 + 2], [x, ry0 + rh - 2]], '#9aa3ad', 1.1);
-      w += C(headCx, ry0 + rh + 7, 4.5, '#1d2026', 1.4) + L([[headCx - 3, ry0 + rh + 7], [headCx + 3, ry0 + rh + 7]], '#7dff3a', 1.4);
+      w += C(headCx, ry0 + rh + 7, 4.5, '#1d2026', 1.4) + anim(L([[headCx - 3, ry0 + rh + 7], [headCx + 3, ry0 + rh + 7]], '#7dff3a', 1.4), blink('1;.2;1', id2(1.4, 2.2)));
     }
     body += '<g clip-path="url(#' + cid + ')">' + w + '</g>';
     // junction box the neck conduit feeds into
