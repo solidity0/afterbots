@@ -13,9 +13,9 @@ window.SITE = {
   resultsDate: '',
   question: "Why do you want an AfterBot?",
   // ---- requirements (SETUP.md step 3). The backend reads this file too, so the checks can't be skipped. ----
-  // your collection's X account applicants must follow, e.g. 'driftersnft'
+  // your collection's X account applicants must follow, e.g. 'yourcollection'
   xHandle: '',
-  // posts applicants must like and repost, e.g. ['https://x.com/driftersnft/status/1234567890']
+  // posts applicants must like and repost, e.g. ['https://x.com/yourcollection/status/1234567890']
   pinnedPosts: [],
   // X accounts younger than this can't apply (0 turns the check off)
   minXAgeDays: 30,
