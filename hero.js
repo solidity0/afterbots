@@ -1,9 +1,9 @@
 /* AfterBots hero: finished bots rolling off the assembly line.
-   Every 5 seconds the whole line swaps to a fresh set of bots, each one newly
+   Every 40 seconds (one full pass of the line) it swaps to a fresh set of bots, each one newly
    generated from the full trait pool, so the line never repeats. */
 (function () {
   const G = window.AfterBotsGen, art = document.getElementById('hero-art'), seed = WL.rnd() % 1000000;
-  const N = 7, EVERY = 5000, line = WL.el('div', 'line'), imgs = [], items = [];
+  const N = 7, EVERY = 40000, line = WL.el('div', 'line'), imgs = [], items = [];
   let live = [];
   const make = () => { // a brand-new bot: random seed and index each time
     const s = WL.rnd() % 1000000, idx = 1 + (WL.rnd() % 1000000);
