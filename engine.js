@@ -1963,7 +1963,25 @@ const api = { characterName,
 // Stop motion, as on Gen 3: every animated piece moves like hand-timed stop motion instead of smooth tweening.
 // Each tween becomes held key poses with one breakdown before the snap, all on a shared 12 fps frame grid,
 // so heads, eyes, hair and the rest tick in step. Only animated output changes (stills have no <animate>).
+// clean loops (as in Gen 3): every repeating timer is snapped to divide a 6 s loop on the 12 fps grid, and positive
+// delays become the matching negative phase, so the motion repeats exactly every 6 s and 6 s GIFs join seamlessly
+function snapLoops(svg) {
+  var L = 6, frames = 72, divs = [];
+  for (var n = 1; n <= frames; n++) if (frames % n === 0) divs.push(n);
+  return svg.replace(/<(animate|animateTransform|animateMotion)\b([^>]*?)\/>/g, function (whole, tag, at) {
+    if (!/repeatCount="indefinite"/.test(at)) return whole;
+    var dm = at.match(/\bdur="([\d.]+)s"/); if (!dm) return whole;
+    var d = parseFloat(dm[1]); if (!(d > 0)) return whole;
+    var want = L / d, best = 1;
+    divs.forEach(function (n) { if (Math.abs(Math.log(n / want)) < Math.abs(Math.log(best / want))) best = n; });
+    var nd = L / best;
+    at = at.replace(/\bdur="[\d.]+s"/, 'dur="' + (+nd.toFixed(4)) + 's"');
+    at = at.replace(/\bbegin="(-?)([\d.]+)s"/, function (m, neg, b) { var ph = (parseFloat(b) * nd / d) % nd; if (!neg) ph = (nd - ph) % nd; return 'begin="-' + (+ph.toFixed(4)) + 's"'; });
+    return '<' + tag + at + '/>';
+  });
+}
 function stopMotionAnims(svg) { // copied from Gen 3
+  svg = snapLoops(svg);
   var F = 1 / 12, NUM = /-?\d*\.?\d+(?:e[-+]?\d+)?/gi;
   var mid = function (a, b) {
     var na = a.match(NUM) || [], nb = b.match(NUM) || [];
