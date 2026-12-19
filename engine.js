@@ -1970,6 +1970,11 @@ function stopMotionAnims(svg) { // copied from Gen 3
     if (na.length !== nb.length || a.replace(NUM, '#') !== b.replace(NUM, '#')) return null;
     var i = 0; return a.replace(NUM, function () { var v = (parseFloat(na[i]) + parseFloat(nb[i])) / 2; i++; return +v.toFixed(2) + ''; });
   };
+  var lerp = function (a, b, t) {
+    var na = a.match(NUM) || [], nb = b.match(NUM) || [];
+    if (na.length !== nb.length || a.replace(NUM, '#') !== b.replace(NUM, '#')) return null;
+    var i = 0; return a.replace(NUM, function () { var v = parseFloat(na[i]) + (parseFloat(nb[i]) - parseFloat(na[i])) * t; i++; return +v.toFixed(2) + ''; });
+  };
   return svg.replace(/<(animate|animateTransform)\b([^>]*?)\/>/g, function (whole, tag, at) {
     if (/calcMode="discrete"/.test(at)) return whole;
     var get = function (n) { var mm = at.match(new RegExp('\\b' + n + '="([^"]*)"')); return mm ? mm[1] : null; };
@@ -1987,7 +1992,9 @@ function stopMotionAnims(svg) { // copied from Gen 3
     var push = function (tt, v) { var f = Math.round(tt * frames) / frames; if (outT.length && f <= outT[outT.length - 1]) { outV[outV.length - 1] = v; return; } outT.push(f); outV.push(v); };
     for (var i = 0; i < V.length - 1; i++) {
       push(T[i], V[i]);
-      var b = mid(V[i], V[i + 1]); if (b != null && (T[i + 1] - T[i]) * frames >= 3) push(T[i + 1] - Math.max(1 / frames, (T[i + 1] - T[i]) * 0.2), b);
+      // on twos: long eased moves step along their curve every 2 frames (a single hold-then-snap read as lag)
+      var segF = (T[i + 1] - T[i]) * frames, steps = Math.floor(segF / 2);
+      for (var st = 1; st < steps; st++) { var w = st / steps, e = w < 0.5 ? 2 * w * w : 1 - 2 * (1 - w) * (1 - w), b = lerp(V[i], V[i + 1], e); if (b != null) push(T[i] + (T[i + 1] - T[i]) * w, b); }
     }
     push(T[V.length - 1], V[V.length - 1]);
     if (outT[0] !== 0) { outT[0] = 0; }
