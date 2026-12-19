@@ -1960,6 +1960,57 @@ const api = { characterName,
   maybeSignatureCombo, matchesAnySignature, breakSignatureMatch
 };
 
+// Stop motion, as on Gen 3: every animated piece moves like hand-timed stop motion instead of smooth tweening.
+// Each tween becomes held key poses with one breakdown before the snap, all on a shared 12 fps frame grid,
+// so heads, eyes, hair and the rest tick in step. Only animated output changes (stills have no <animate>).
+function stopMotionAnims(svg) { // copied from Gen 3
+  var F = 1 / 12, NUM = /-?\d*\.?\d+(?:e[-+]?\d+)?/gi;
+  var mid = function (a, b) {
+    var na = a.match(NUM) || [], nb = b.match(NUM) || [];
+    if (na.length !== nb.length || a.replace(NUM, '#') !== b.replace(NUM, '#')) return null;
+    var i = 0; return a.replace(NUM, function () { var v = (parseFloat(na[i]) + parseFloat(nb[i])) / 2; i++; return +v.toFixed(2) + ''; });
+  };
+  return svg.replace(/<(animate|animateTransform)\b([^>]*?)\/>/g, function (whole, tag, at) {
+    if (/calcMode="discrete"/.test(at)) return whole;
+    var get = function (n) { var mm = at.match(new RegExp('\\b' + n + '="([^"]*)"')); return mm ? mm[1] : null; };
+    var values = get('values'), from = get('from'), to = get('to'), dur = parseFloat(get('dur'));
+    if (!(dur > 0)) return whole;
+    var V;
+    if (values) V = values.split(';').map(function (v) { return v.trim(); }).filter(function (v) { return v.length; });
+    else if (from != null && to != null) { V = []; for (var k = 0; k <= 8; k++) { var vv = from, w = k / 8; var fa = from.match(NUM) || [], ta = to.match(NUM) || [], j = 0;
+      vv = from.replace(NUM, function () { var x = parseFloat(fa[j]) + (parseFloat(ta[j]) - parseFloat(fa[j])) * w; j++; return +x.toFixed(2) + ''; }); V.push(vv); } }
+    else return whole;
+    if (V.length < 2) return whole;
+    var kt = get('keyTimes'), T = kt ? kt.split(';').map(parseFloat) : V.map(function (_, i) { return i / (V.length - 1); });
+    if (T.length !== V.length) T = V.map(function (_, i) { return i / (V.length - 1); });
+    var frames = Math.max(2, Math.round(dur / F)), outT = [], outV = [];
+    var push = function (tt, v) { var f = Math.round(tt * frames) / frames; if (outT.length && f <= outT[outT.length - 1]) { outV[outV.length - 1] = v; return; } outT.push(f); outV.push(v); };
+    for (var i = 0; i < V.length - 1; i++) {
+      push(T[i], V[i]);
+      var b = mid(V[i], V[i + 1]); if (b != null && (T[i + 1] - T[i]) * frames >= 3) push(T[i + 1] - Math.max(1 / frames, (T[i + 1] - T[i]) * 0.2), b);
+    }
+    push(T[V.length - 1], V[V.length - 1]);
+    if (outT[0] !== 0) { outT[0] = 0; }
+    var rest = at.replace(/\s(values|from|to|by|keyTimes|keySplines|calcMode|dur)="[^"]*"/g, '');
+    return '<' + tag + rest + ' values="' + outV.join(';') + '" keyTimes="' + outT.map(function (x) { return +x.toFixed(4); }).join(';') + '" calcMode="discrete" dur="' + (frames * F).toFixed(3) + 's"/>';
+  });
+}
+(function () {
+  var fix = function (svg) { return typeof svg === 'string' && svg.indexOf('<animate') >= 0 ? stopMotionAnims(svg) : svg; };
+  Object.keys(api).forEach(function (k) {
+    var fn = api[k];
+    if (typeof fn !== 'function' || k === 'stopMotionAnims' || /^[A-Z]/.test(k)) return;
+    api[k] = function () {
+      var out = fn.apply(this, arguments);
+      if (typeof out === 'string') return fix(out);
+      if (out && typeof out === 'object' && !Array.isArray(out)) for (var key in out) if (typeof out[key] === 'string' && out[key].indexOf('<animate') >= 0) out[key] = stopMotionAnims(out[key]);
+      return out;
+    };
+  });
+  api.stopMotionAnims = stopMotionAnims;
+})();
+
+
 // animate only: brows come alive - they lift, hold, settle, and give a small twitch later in the cycle.
 // Timing comes from its own seeded stream, so stills and every other animation stay exactly the same.
 function liveBrows(markup, r, amp) {
