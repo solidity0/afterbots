@@ -396,7 +396,7 @@ function renderHair(cx, top, style, rng, topAt) {
   } else if (style === 'fin') {
     // riveted crest plate along the crown
     const y0 = t(cx), pts = [[cx - 36, t(cx - 36) + 2], [cx - 22, y0 - 30], [cx + 20, y0 - 38], [cx + 36, t(cx + 36) + 2]];
-    out += '<path d="M ' + pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L ') + ' Z" fill="#8a929c" class="stroke" style="stroke-width:4px;stroke-linejoin:round"/>';
+    out += '<path d="M ' + pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L ') + ' Z" class="stroke" style="fill:#8a929c;stroke-width:4px;stroke-linejoin:round"/>';
     out += '<path d="M ' + (cx - 20) + ' ' + (y0 - 22) + ' L ' + (cx + 18) + ' ' + (y0 - 29) + '" stroke="#c9d0d8" stroke-width="2.5" stroke-linecap="round"/>';
     for (const k of [-0.6, 0, 0.6]) out += '<circle cx="' + (cx + k * 26).toFixed(1) + '" cy="' + (y0 - 9 - k * 2).toFixed(1) + '" r="2.6" fill="#3a3f46"/>';
   }
@@ -724,7 +724,7 @@ function renderFoot(x, footY, style, rng, flip, fill) {
 
 function renderSky(cx, y, style, rng) {
   if (style === 'star') {
-    const cxp = cx + 90, cyp = y;
+    const cxp = cx + 200, cyp = 62; // the top-right corner: it used to be cut off by the top edge
     const pts = [];
     for (let i = 0; i < 5; i++) {
       const a = -Math.PI / 2 + (i * 4 * Math.PI) / 5;
@@ -750,7 +750,7 @@ function renderSky(cx, y, style, rng) {
     for (let i = 0; i < 7; i++) {
       const t = i / 6;
       const x = (side - 130) + t * 90 + rj(rng, 6);
-      const yy = 12 + t * 14 + rj(rng, 4);
+      const yy = 26 + t * 14 + rj(rng, 4);
       out += '<circle cx="' + x.toFixed(1) + '" cy="' + yy.toFixed(1) + '" r="' + (1.6 + rng() * 2.2).toFixed(1) + '" class="dotFill"/>';
     }
     return out;
@@ -1026,6 +1026,29 @@ function sparkFlash(inner, d, b, lo) {
 // Added only to the animated variant, so the still art is byte-identical. Small dots / stars twinkle,
 // soft clouds and haze drift, and an ambient layer (a slow drifting light and a few rising motes)
 // sits behind the character. Timing comes from its own seeded stream, so no trait ever moves.
+// ---------- eyelid blink (animate on) ----------
+// Same blink as Generator 3: a lid comes down (half, shut, half) on exact 12 fps frames of the 6 s loop. The eye never
+// squashes, and each pose is switched by opacity, so no clip ever moves. at: 0..1, where in the loop the blink falls.
+function lidPose(cover, at, inner) {
+  const a = 6 + Math.round(Math.max(0, Math.min(1, at)) * 54), on = [0, 0.5, 1, 0.5, 0].map((c) => (c === cover ? 1 : 0));
+  return `<g opacity="${on[0]}"><animate attributeName="opacity" values="${on.join(';')}" keyTimes="0;${[a, a + 1, a + 3, a + 4].map((k) => (k / 72).toFixed(4)).join(';')}" calcMode="discrete" dur="6s" repeatCount="indefinite"/>${inner}</g>`;
+}
+// steel shutters over the camera lenses: half down, then shut with a soft closed line. The bezel never moves.
+function lensLids(cx, cy, style, at) {
+  const R = 16, n = (v) => (+v).toFixed(1), steel = '#828b96', edge = '#23272d';
+  const one = (x, side, c) => {
+    if (style === 'glare') { // follows the angry eye's own slanted shape
+      const k = side > 0 ? -5 : 5, pts = [[x - R, cy - 2 + k], [x + R, cy - 2 - k]], cut = Math.asin(5 / (R - 2));
+      const arc = []; for (let i = 0; i <= 10; i++) { const a = (i / 10) * Math.PI; if (c < 1 && a > cut && a < Math.PI - cut) continue; arc.push([x + Math.cos(a) * R, cy + Math.sin(a) * (R - 2)]); }
+      if (c < 1) arc.splice(arc.findIndex((q) => q[0] < x), 0, [x + Math.cos(cut) * R, cy + 5], [x - Math.cos(cut) * R, cy + 5]);
+      return '<path d="' + pathD(pts.concat(arc)) + ' Z" fill="' + steel + '" stroke="' + edge + '" stroke-width="2" stroke-linejoin="round"/>' + (c < 1 ? '' : '<path d="M ' + n(x - 9) + ' ' + n(cy + 3) + ' Q ' + x + ' ' + n(cy + 9) + ' ' + n(x + 9) + ' ' + n(cy + 3) + '" fill="none" stroke="' + edge + '" stroke-width="2.6" stroke-linecap="round"/>');
+    }
+    const r = style === 'void' ? R + 1 : R - 1;
+    if (c < 1) return '<path d="M ' + n(x - r) + ' ' + n(cy + 1) + ' A ' + r + ' ' + r + ' 0 0 1 ' + n(x + r) + ' ' + n(cy + 1) + ' Q ' + x + ' ' + n(cy - 3) + ' ' + n(x - r) + ' ' + n(cy + 1) + ' Z" fill="' + steel + '" stroke="' + edge + '" stroke-width="1.6" stroke-linejoin="round"/>';
+    return '<circle cx="' + x + '" cy="' + cy + '" r="' + r + '" fill="' + steel + '" stroke="' + edge + '" stroke-width="1.6"/><path d="M ' + n(x - r * 0.72) + ' ' + n(cy + 1) + ' Q ' + x + ' ' + n(cy + r * 0.6) + ' ' + n(x + r * 0.72) + ' ' + n(cy + 1) + '" fill="none" stroke="' + edge + '" stroke-width="2.6" stroke-linecap="round"/>';
+  };
+  return [0.5, 1].map((c) => lidPose(c, at, one(cx - 30, -1, c) + one(cx + 30, 1, c))).join('');
+}
 function liveBg(m, seed, index, hints) {
   hints = hints || {};
   const r = mulberry32((((seed ?? 0) * 7717) + (index | 0) * 313 + 9) >>> 0);
@@ -1373,11 +1396,11 @@ function renderFromTraits(picks, index, seed, opts) {
   // animate (opts.animate): eyes blink now and then and their glow breathes. Timing comes from its own
   // seeded stream so the still art and every trait stay exactly the same
   const anim = !!(opts && opts.animate), ar = mulberry32((seed ?? 0) * 31337 + index * 101 + 5);
-  const blinkDur = (3.4 + ar() * 2.8).toFixed(2), blinkAt = (ar() * 3).toFixed(2), bobDur = (2.6 + ar() * 1.4).toFixed(2);
+  ar(); const blinkAt = (ar() * 3).toFixed(2), bobDur = (2.6 + ar() * 1.4).toFixed(2);
   const eyesSvg = renderEyes(headCx, headCy - 12, picks.eyes.id, rng, ink, eyeColorHex, uid, dark);
   const ey = headCy - 12;
   body += '<g transform="translate(' + headCx + ' ' + ey + ') scale(1.06) translate(' + -headCx + ' ' + -ey + ')">' +
-    (anim ? '<g transform="translate(' + headCx + ' ' + ey + ')"><g><animateTransform attributeName="transform" type="scale" values="1 1;1 1;1 0.08;1 1;1 1" keyTimes="0;0.9;0.94;0.98;1" dur="' + blinkDur + 's" begin="-' + blinkAt + 's" repeatCount="indefinite"/><g transform="translate(' + -headCx + ' ' + -ey + ')">' + eyesSvg + '</g></g></g>' : eyesSvg) + '</g>';
+    eyesSvg + (anim ? lensLids(headCx, ey, picks.eyes.id, +blinkAt / 3) : '') + '</g>';
   if (anim && eyeColorHex) body = body.replace(/(<circle cx="[^"]*" cy="[^"]*" r="27" fill="url\(#eg[^)]*\)")\/>/g, '$1><animate attributeName="opacity" values="0.55;1;0.55" dur="' + (2 + ar() * 1.5).toFixed(2) + 's" repeatCount="indefinite"/></circle>');
   // on a TV head the mouth must sit inside the screen bezel (it used to straddle the bezel line)
   let mouthDy = 44;
