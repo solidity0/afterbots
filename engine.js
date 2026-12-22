@@ -367,7 +367,7 @@ function renderHair(cx, top, style, rng, topAt) {
   const rod = (x0, y0, x1, y1, w) => '<path d="M ' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' L ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + '" class="stroke" style="stroke-width:' + (w + 4.5) + 'px;stroke-linecap:round"/>' +
     '<path d="M ' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' L ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + '" stroke="#9aa3ad" stroke-width="' + w + '" stroke-linecap="round"/>';
   const bulb = (x, y, r, c) => '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (r + 4) + '" fill="' + c + '" opacity=".22"/>' +
-    '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '" fill="' + c + '" class="stroke" style="stroke-width:3px"/>' +
+    '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '" class="stroke" style="fill:' + c + ';stroke-width:3px"/>' +
     '<circle cx="' + (x - r * 0.35).toFixed(1) + '" cy="' + (y - r * 0.35).toFixed(1) + '" r="' + (r * 0.3).toFixed(1) + '" fill="#ffffff" opacity=".8"/>';
   const base = (x, y) => '<rect x="' + (x - 9).toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" width="18" height="8" rx="2" fill="#6b737d" class="stroke" style="stroke-width:3px"/>';
   const led = ['#ff3b3b', '#ffb020', '#5fe1ff', '#7dff3a'][Math.floor(rng() * 4)];
